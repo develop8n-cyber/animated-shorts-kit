@@ -1,0 +1,73 @@
+{
+ "voice": "af_heart",
+ "speed": 1.12,
+ "lead": 0.35,
+ "outro": 0.7,
+ "gap": 0.22,
+ "energy_voice": "am_puck",
+ "lines": [
+  {
+   "text": "She aimed a free kick wide of the goal—and scored."
+  },
+  {
+   "text": "At practice, a wall blocks the straight route."
+  },
+  {
+   "text": "The keeper points at the open corner."
+  },
+  {
+   "text": "“Just kick it there.”"
+  },
+  {
+   "text": "Her first shot sails wide."
+  },
+  {
+   "text": "The next bends a little—but still misses."
+  },
+  {
+   "text": "On the third, she strikes off-center."
+  },
+  {
+   "text": "The ball flies past the outside post."
+  },
+  {
+   "text": "“Nice pass to the parking lot,” the keeper smirks."
+  },
+  {
+   "text": "Then it bends back and slips inside the far post."
+  },
+  {
+   "text": "Wait—how can a ball turn after it leaves her foot?"
+  },
+  {
+   "text": "You see, an off-center kick gives the ball spin."
+  },
+  {
+   "text": "As it flies, the spinning ball turns nearby air."
+  },
+  {
+   "text": "That changes the pressure around it and creates a sideways force: the Magnus effect."
+  },
+  {
+   "text": "Like a boat moving forward as a current nudges it sideways, the ball keeps going ahead while the force pushes it across its path."
+  },
+  {
+   "text": "Reverse the spin, and the force reverses."
+  },
+  {
+   "text": "At the next free kick, she strikes the other side."
+  },
+  {
+   "text": "The ball curls opposite."
+  },
+  {
+   "text": "The keeper dives for the old curve."
+  },
+  {
+   "text": "The ball lands in the other side of the net."
+  },
+  {
+   "text": "Now he watches her boot—not the ball."
+  }
+ ]
+}
