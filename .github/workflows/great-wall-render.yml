@@ -1,0 +1,84 @@
+name: Render Great Wall hidden skeleton v1
+
+on:
+  push:
+    branches:
+      - great-wall-render-v1
+    paths:
+      - '.github/workflows/great-wall-render.yml'
+      - 'src/great-wall/**'
+      - 'src/great-wall-index.ts'
+      - 'scripts/great_wall_audio.py'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Install, validate and render native Remotion + Three.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout approved v1 branch
+        uses: actions/checkout@v4
+
+      - name: Install system render and voice tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          node --version
+          npm --version
+          ffmpeg -version | head -n 1
+          espeak-ng --version
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install locked project dependencies
+        run: npm ci
+
+      - name: Ensure Remotion browser
+        run: npx remotion browser ensure
+
+      - name: Generate Hindi narration and original music bed
+        run: python3 scripts/great_wall_audio.py
+
+      - name: Confirm WebGL software renderer
+        run: npx remotion gpu --gl=swangle
+
+      - name: Validate composition registration
+        run: npx remotion compositions src/great-wall-index.ts --gl=swangle
+
+      - name: Render low-resolution preview
+        run: |
+          mkdir -p out/great-wall-hidden-skeleton
+          npx remotion render src/great-wall-index.ts GreatWallPreview out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-preview-540x960.mp4 \
+            --codec=h264 --pixel-format=yuv420p --concurrency=2 --gl=swangle --timeout=300000
+
+      - name: Render full portrait MP4
+        run: |
+          npx remotion render src/great-wall-index.ts GreatWallFull out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4 \
+            --codec=h264 --pixel-format=yuv420p --concurrency=2 --gl=swangle --timeout=300000
+
+      - name: Verify exported MP4 metadata
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,channels,sample_rate -of json out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4)" = "1080"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4)" = "1920"
+
+      - name: Upload rendered videos and voice assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: great-wall-hidden-skeleton-v1
+          path: |
+            out/great-wall-hidden-skeleton/*.mp4
+            public/great-wall/voice.mp3
+            public/great-wall/music.mp3
+            src/great-wall/script.json
+          retention-days: 14
