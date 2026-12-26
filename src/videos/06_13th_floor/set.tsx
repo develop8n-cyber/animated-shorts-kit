@@ -78,13 +78,13 @@ const WallDoor = ({x,z,side,open=false}: {x:number;z:number;side:1|-1;open?:bool
  return <group position={[x,0,z]}>
   {!open&&<mesh position={[0,1.2,0]}><boxGeometry args={[0.13,2.35,1.35]}/><meshToonMaterial color="#554b4d"/></mesh>}
   <mesh position={[side*0.09,1.2,open?0.55:0.68]}><boxGeometry args={[0.08,2.45,0.11]}/><meshToonMaterial color="#bd9466"/></mesh>
-  <mesh position={[side*0.1,0.98,open?0.55:0.58]}><sphereGeometry args={[0.055,12,8]}/><meshToonMaterial color="#d7ba83" metalness={0.65}/></mesh>
+  <mesh position={[side*0.1,0.98,open?0.55:0.58]}><sphereGeometry args={[0.055,12,8]}/><meshToonMaterial color="#d7ba83"/></mesh>
  </group>;
 };
 const MainPanel = ({lit13,ground}: {lit13:boolean;ground:boolean})=>{
  const numbers=Array.from({length:12},(_,i)=>i+1);
  return <group position={[1.82,1.4,-0.45]} rotation={[0,-Math.PI/2,0]}>
-  <mesh><boxGeometry args={[0.9,1.8,0.12]}/><meshToonMaterial color="#343944" metalness={0.7}/></mesh>
+  <mesh><boxGeometry args={[0.9,1.8,0.12]}/><meshToonMaterial color="#343944"/></mesh>
   {numbers.map(n=>{
    const col=(n-1)%3,row=Math.floor((n-1)/3);
    return <React.Fragment key={n}>
