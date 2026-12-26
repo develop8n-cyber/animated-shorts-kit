@@ -6,7 +6,7 @@ import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
 
-import soundfile as sf
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO = ROOT / "public" / "great-wall" / "voice.mp3"
@@ -58,8 +58,13 @@ def weighted_fallback(duration: float) -> list[float]:
 def main() -> None:
     if not AUDIO.exists():
         raise FileNotFoundError(f"Approved voice track missing: {AUDIO}")
-    audio, sample_rate = sf.read(AUDIO)
-    duration = len(audio) / sample_rate
+    probe = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration:stream=sample_rate",
+        "-of", "json", str(AUDIO),
+    ], text=True)
+    probe_data = json.loads(probe)
+    duration = float(probe_data["format"]["duration"])
+    sample_rate = int(probe_data["streams"][0]["sample_rate"])
 
     starts = weighted_fallback(duration)
     transcript = ""
