@@ -11,6 +11,13 @@ export const DOF=0.2;
 export const MOOD=(_f:number)=>0.12;
 export const CHAR_MOOD=1; // preserve the approved character's existing tint
 export const INTERIOR_LIGHT={sun:0.72,sky:0.72,amb:0.78,rim:0.34,lamp:52,cool:1.1}; // brighten neutral/warm practical-lit surfaces; retain only a restrained cool fill
+export const COLOUR={
+  workshop:{
+    vib:[0.12,0.08,0.3,0.5],
+    hue:[0.05,0.12,0.08,0],
+    hue2:[0.1,0.88]
+  }
+}; // restore warm, red and green set colours; keep only a subtle cool accent
 export const LAMP='#f2bd78';
 export const BLACK=[0,0,0.004] as [number,number,number];
 export const VIG=1.1;
