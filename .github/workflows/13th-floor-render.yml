@@ -1,0 +1,152 @@
+name: Render The 13th Floor — native 3D final
+
+on:
+  push:
+    branches: [13th-floor-v1]
+    paths:
+      - 'src/videos/06_13th_floor/**'
+      - 'src/engine/**'
+      - 'tools/build_13th_floor_timeline.py'
+      - '.github/workflows/13th-floor-render.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: 13th-floor-native-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-native-final:
+    name: Build and render complete 13th Floor story
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Check out story branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install locked Remotion and Three.js dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install FFmpeg for audio/video verification
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Retrieve approved expressive narration and horror mix from GitHub Actions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/13th-floor-audio public/06_13th_floor
+          curl --fail --location --retry 3 --retry-delay 2 \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/17906029187/zip" \
+            -o /tmp/13th-floor-audio/approved-audio-artifact.zip
+          unzip -oq /tmp/13th-floor-audio/approved-audio-artifact.zip -d /tmp/13th-floor-audio/extracted
+          AUDIO_FILE="$(find /tmp/13th-floor-audio/extracted -type f -name '13th-floor-chatterbox-v4-mix-mastered.wav' -print -quit)"
+          LINES_FILE="$(find /tmp/13th-floor-audio/extracted -type f -name '13th-floor-chatterbox-v4-lines.json' -print -quit)"
+          test -n "${AUDIO_FILE}"
+          test -n "${LINES_FILE}"
+          cp "${AUDIO_FILE}" public/06_13th_floor/audio_master.wav
+          cp "${LINES_FILE}" /tmp/13th-floor-audio/lines.json
+          echo "APPROVED_AUDIO=/tmp/13th-floor-audio/lines.json" >> "$GITHUB_ENV"
+          echo "AUDIO_MASTER=public/06_13th_floor/audio_master.wav" >> "$GITHUB_ENV"
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json public/06_13th_floor/audio_master.wav | tee /tmp/13th-floor-audio/audio-probe.json
+          python3 - <<'PY'
+          import json, subprocess
+          p = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries", "format=duration",
+              "-of", "json", "public/06_13th_floor/audio_master.wav"
+          ]))
+          duration = float(p["format"]["duration"])
+          lines = json.load(open("/tmp/13th-floor-audio/lines.json", encoding="utf-8"))
+          assert len(lines["lines"]) == 28, f"Expected 28 approved dialogue lines, found {len(lines['lines'])}"
+          assert duration > max(x["end"] for x in lines["lines"]) + 0.5, "Mix truncates final narration line"
+          print(f"APPROVED_AUDIO_OK duration={duration:.6f}s lines={len(lines['lines'])}")
+          PY
+
+      - name: Generate complete line-aligned captions and shot timing
+        run: |
+          python3 tools/build_13th_floor_timeline.py \
+            /tmp/13th-floor-audio/lines.json \
+            public/06_13th_floor/audio_master.wav \
+            src/videos/06_13th_floor/timeline.ts
+          sed -n '1,12p' src/videos/06_13th_floor/timeline.ts
+
+      - name: Compile all 13th Floor native story and engine TypeScript
+        run: npx tsc --project src/videos/06_13th_floor/tsconfig.json --noEmit
+
+      - name: Resolve native Remotion composition in WebGL mode
+        env:
+          VIDEO: 06_13th_floor
+        run: npx remotion compositions src/index.ts --gl=swangle
+
+      - name: Render the complete 1080x1920 native Three.js composition
+        env:
+          VIDEO: 06_13th_floor
+          REMOTION_LOOK: full
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Video out/the-13th-floor-native-final.mp4 \
+            --codec=h264 \
+            --pixel-format=yuv420p \
+            --concurrency=1 \
+            --gl=swangle \
+            --timeout=300000
+
+      - name: Verify resolution, frame rate, duration, audio and complete file decode
+        run: |
+          set -euo pipefail
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,sample_rate,channels -of json out/the-13th-floor-native-final.mp4 | tee out/final-ffprobe.json
+          python3 - <<'PY'
+          import json, subprocess
+          path = "out/the-13th-floor-native-final.mp4"
+          info = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries",
+              "format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate",
+              "-of", "json", path
+          ]))
+          video = next((s for s in info["streams"] if s["codec_type"] == "video"), None)
+          audio = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
+          assert video is not None, "No video stream found"
+          assert audio is not None, "No audio stream found"
+          assert video["codec_name"] == "h264", video
+          assert (video["width"], video["height"]) == (1080, 1920), video
+          assert video["avg_frame_rate"] == "30/1", video
+          duration = float(info["format"]["duration"])
+          assert 79.0 <= duration <= 81.0, f"Unexpected final duration {duration:.3f}s"
+          assert audio["codec_name"] == "aac", audio
+          print(f"NATIVE_FINAL_OK duration={duration:.3f}s resolution=1080x1920 fps=30 video=h264 audio=aac")
+          PY
+          ffmpeg -v error -i out/the-13th-floor-native-final.mp4 -f null -
+          echo "FULL_DECODE_OK"
+
+      - name: Create native-render visual contact sheet for QA
+        run: |
+          ffmpeg -y -i out/the-13th-floor-native-final.mp4 \
+            -vf "fps=1/5,scale=270:480:flags=lanczos,tile=4x4" \
+            -frames:v 1 -q:v 3 out/native-render-contact-sheet.jpg
+          test -s out/native-render-contact-sheet.jpg
+
+      - name: Upload the GitHub-rendered native final MP4 and QA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: 13th-floor-native-final-1080x1920
+          path: |
+            out/the-13th-floor-native-final.mp4
+            out/final-ffprobe.json
+            out/native-render-contact-sheet.jpg
+          retention-days: 30
