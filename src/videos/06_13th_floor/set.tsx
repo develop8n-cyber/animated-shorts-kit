@@ -8,7 +8,7 @@ import type {Tod} from '../../engine/look/look';
 import type {Stage} from './stage';
 import {SHOT_REAL} from './timeline';
 
-export const AUDIO:{voice:string|null;bed:string|null}={voice:'06_13th_floor/voice.mp3',bed:'06_13th_floor/soundscape.wav'};
+export const AUDIO:{voice:string|null;bed:string|null}={voice:'06_13th_floor/voice.ogg',bed:null};
 type V3=[number,number,number];
 const MODEL_NAMES=['security_camera_02','fire_alarm','ornate_mirror_01','modern_ceiling_lamp_01','hanging_industrial_lamp','potted_plant_04','korean_fire_extinguisher_01','painted_wooden_nightstand'] as const;
 const TEX_NAMES=['beige_wall_001','concrete_wall_008','wood_floor','dirty_carpet','blue_metal_plate'] as const;
@@ -48,7 +48,6 @@ export const useSetData=()=>{
 };
 type P={d:Assets|null;f:number;st:Stage;cam:THREE.Vector3;vel:(THREE.Vector3|null)[];tod:Tod};
 const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const Model:React.FC<{d:Assets|null;n:ModelName;p:V3;s?:number;r?:V3}>=( {d,n,p,s=1,r=[0,0,0]} )=>{
  const obj=useMemo(()=>d?.models[n].clone(true)??null,[d,n]);
  return obj?<primitive object={obj} position={p} scale={s} rotation={r}/>:null;
@@ -62,17 +61,22 @@ const Plaque:React.FC<{text:string;p:V3;ry:number}>={({text,p,ry})=>{
  },[text]);
  return <mesh position={p} rotation={[0,ry,0]}><planeGeometry args={[0.58,0.24]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>;
 };
+const ButtonGlyph:React.FC<{p:V3;label:string}>=({p,label})=>{
+ const map=useMemo(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d')!;g.fillStyle='#111722';g.font='bold 84px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,64,68);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;},[label]);
+ return <mesh position={p}><planeGeometry args={[0.10,0.10]}/><meshBasicMaterial map={map} transparent toneMapped={false}/></mesh>;
+};
 const Button:React.FC<{p:V3;label:string;lit?:boolean;pressed?:boolean}>={({p,label,lit=false,pressed=false})=>{
  const mat=useMemo(()=>new THREE.MeshToonMaterial({color:lit?'#ffbd57':'#aeb5bd',emissive:lit?'#ff9a24':'#000000',emissiveIntensity:lit?1.1:0.05}),[lit]);
  const ring=useMemo(()=>new THREE.MeshToonMaterial({color:'#6f7580'}),[]);
  return <group position={p}>
-  <mesh position={[0,0,pressed?-0.025:0]}><cylinderGeometry args={[0.075,0.075,0.045,20]}/><primitive object={ring} attach="material"/></mesh>
-  <mesh position={[0,0.03,pressed?-0.025:0.015]}><cylinderGeometry args={[0.052,0.052,0.025,20]}/><primitive object={mat} attach="material"/></mesh>
+  <mesh position={[0,0,pressed?-0.025:0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.075,0.075,0.045,20]}/><primitive object={ring} attach="material"/></mesh>
+  <mesh position={[0,0.03,pressed?-0.025:0.015]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.052,0.052,0.025,20]}/><primitive object={mat} attach="material"/></mesh>
+  <ButtonGlyph p={[0,0.052,0.043]} label={label}/>
  </group>;
 };
 const WallDoor:React.FC<{x:number;z:number;side:1|-1;open?:boolean}>={({x,z,side,open=false})=>{
  return <group position={[x,0,z]}>
-  <mesh position={[0,1.2,0]}><boxGeometry args={[0.13,2.35,1.35]}/><meshToonMaterial color={open?'#242634':'#554b4d'}/></mesh>
+  {!open&&<mesh position={[0,1.2,0]}><boxGeometry args={[0.13,2.35,1.35]}/><meshToonMaterial color="#554b4d"/></mesh>}
   <mesh position={[side*0.09,1.2,open?0.55:0.68]}><boxGeometry args={[0.08,2.45,0.11]}/><meshToonMaterial color="#bd9466"/></mesh>
   <mesh position={[side*0.1,0.98,open?0.55:0.58]}><sphereGeometry args={[0.055,12,8]}/><meshToonMaterial color="#d7ba83" metalness={0.65}/></mesh>
  </group>;

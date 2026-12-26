@@ -10,9 +10,6 @@ const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const mix3=(a:V3,b:V3,t:number):V3=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 export function stage(f:number):Stage {
   const s=shotAt(f), lf=s.lf, P:PersonP[]=[];
-  const main=(p:V3, act:Parameters<typeof seq>[1][number][1]='idle', expr:Parameters<typeof seq>[1][number][2]='neutral', gaze:V3|string='cam')=>{
-    P.push({who:'teen',p,act,expr,gaze:gaze as any,view:'auto'});
-  };
   switch(s.name){
     case 'hook':
       P.push({who:'teen',p:[0,0,0.45],...seq(lf,[[0,'tired','tired'],[54,'think','worried'],[105,'lookSide','shock']]),gaze:[1.78,1.55,-0.45]});
@@ -55,10 +52,10 @@ export function stage(f:number):Stage {
     case 'double':
       P.push({who:'teen',p:[0,0,-9.1],...seq(lf,[[0,'idle','shock'],[46,'lookSide','shock'],[100,'slump','worried']]),gaze:[0,1.2,-19.4],sweat:true});
       // The double is the exact same rig, identity, proportions and costume. Its pointing action lands on the 13 button.
-      P.push({who:'teen',p:[0,0,-20.0],...seq(lf,[[0,'idle','neutral'],[34,'point','neutral'],[65,'point','smirk']]),gaze:[-1.78,1.05,-20.6]});
+      P.push({who:'teen',p:[-5.0,0,-19.3],...seq(lf,[[0,'idle','neutral'],[34,'point','neutral'],[65,'point','smirk']]),gaze:[-7.22,0.9,-18.85]});
       break;
     default:
-      main([0,0,0.5]);
+      P.push({who:'teen',p:[0,0,0.5],act:'idle',expr:'neutral',gaze:'cam'});
   }
   autoGaze(P,[]);
   return {people:P,carts:[],extra:[],cars:[],meters:[],things:{},clock:23,nStoryCars:0};
