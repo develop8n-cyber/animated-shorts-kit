@@ -3,3 +3,5 @@ Run approved Poly Haven asset downloads and refresh the voice audition v2. Only 
 Run Chatterbox expressive voice and procedural horror soundscape audition v2. Keep source narration unchanged; do not render video.
 
 Retry expressive voice and procedural soundscape v2 with isolated Kokoro and Chatterbox environments to prevent NumPy conflict. Do not render video.
+
+Retry expressive Chatterbox narration with approved-B splice for the short '13.' line; validate all effects are finite; write float stems; true-peak master all audition outputs. No video render.
