@@ -67,7 +67,7 @@ const makeModel=(n:ModelName):THREE.Object3D=>{
 };
 const makeTexture=(n:TexName)=>{
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;
- const base:Record<TexName,string>={beige_wall_001:'#a59c91',concrete_wall_008:'#565b64',wood_floor:'#51413a',dirty_carpet:'#4e4951',blue_metal_plate:'#394957'};
+ const base:Record<TexName,string>={beige_wall_001:'#a59c91',concrete_wall_008:'#565b64',wood_floor:'#735a45',dirty_carpet:'#82776d',blue_metal_plate:'#5e6a68'};
  x.fillStyle=base[n];x.fillRect(0,0,256,256);
  for(let i=0;i<1800;i++){const px=(i*97)%256,py=(i*57+Math.floor(i/7)*13)%256;x.fillStyle=i%3===0?'rgba(235,225,210,.055)':'rgba(0,0,0,.065)';x.fillRect(px,py,i%5===0?3:1,i%4===0?2:1);}
  if(n==='wood_floor'){x.strokeStyle='rgba(20,13,12,.34)';x.lineWidth=3;for(let y=0;y<256;y+=64){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();}for(let xx=0;xx<256;xx+=85){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,256);x.stroke();}}
@@ -148,22 +148,22 @@ const LabelScreen = ({text,p,ry=0}: {text:string;p:V3;ry?:number})=>{
  return <mesh position={p} rotation={[0,ry,0]}><planeGeometry args={[0.7,0.34]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>;
 };
 const Floor = ({d,f}: {d:Assets|null;f:number})=>{
- const carpet=useMemo(()=>new THREE.MeshToonMaterial({color:'#b8ad9e',map:d?.tex.dirty_carpet??null}),[d]);
- const metal=useMemo(()=>new THREE.MeshToonMaterial({color:'#8995a6',map:d?.tex.blue_metal_plate??null}),[d]);
- const wood=useMemo(()=>new THREE.MeshToonMaterial({color:'#75665c',map:d?.tex.wood_floor??null}),[d]);
+ const carpet=useMemo(()=>new THREE.MeshToonMaterial({color:'#d2c3ad',map:d?.tex.dirty_carpet??null}),[d]);
+ const metal=useMemo(()=>new THREE.MeshToonMaterial({color:'#a6a79a',map:d?.tex.blue_metal_plate??null}),[d]);
+ const wood=useMemo(()=>new THREE.MeshToonMaterial({color:'#9a7c60',map:d?.tex.wood_floor??null}),[d]);
  const doorK=clamp((f/30-SHOT_REAL.doors1)/1.35); const doorOpen=doorK*doorK*(3-2*doorK);
  return <>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.04,-12]} receiveShadow><planeGeometry args={[5.1,27]}/><primitive object={carpet} attach="material"/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.005,0]} receiveShadow><planeGeometry args={[4.1,4.8]}/><primitive object={wood} attach="material"/></mesh>
-  <mesh position={[0,3.2,-12]}><boxGeometry args={[5.15,0.1,27]}/><meshToonMaterial color="#191e2b"/></mesh>
+  <mesh position={[0,3.2,-12]}><boxGeometry args={[5.15,0.1,27]}/><meshToonMaterial color="#514a43"/></mesh>
   <mesh position={[0,1.55,2.28]}><boxGeometry args={[4.2,3.1,0.13]}/><primitive object={metal} attach="material"/></mesh>
-  <mesh position={[-2.02,1.55,-10]}><boxGeometry args={[0.12,3.1,25]}/><meshToonMaterial color="#232b3a"/></mesh>
-  <mesh position={[2.02,1.55,-10]}><boxGeometry args={[0.12,3.1,25]}/><meshToonMaterial color="#242a36"/></mesh>
-  <mesh position={[-1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#26303d"/></mesh>
-  <mesh position={[1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#27303c"/></mesh>
-  <mesh position={[-0.98-doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#536171"/></mesh>
-  <mesh position={[0.98+doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#536171"/></mesh>
-  <mesh position={[0,2.68,-2.23]}><boxGeometry args={[4.05,0.12,0.2]}/><meshToonMaterial color="#8d98a7"/></mesh>
+  <mesh position={[-2.5,1.55,-10]}><boxGeometry args={[0.12,3.1,25]}/><meshToonMaterial color="#70665b"/></mesh>
+  <mesh position={[2.5,1.55,-10]}><boxGeometry args={[0.12,3.1,25]}/><meshToonMaterial color="#756c61"/></mesh>
+  <mesh position={[-1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#5e6865"/></mesh>
+  <mesh position={[1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#626b68"/></mesh>
+  <mesh position={[-0.98-doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#6d6256"/></mesh>
+  <mesh position={[0.98+doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#6d6256"/></mesh>
+  <mesh position={[0,2.68,-2.23]}><boxGeometry args={[4.05,0.12,0.2]}/><meshToonMaterial color="#a89a84"/></mesh>
   <mesh position={[0,1.33,-2.30]}><boxGeometry args={[0.035,2.55,0.04]}/><meshToonMaterial color={doorOpen<0.08?'#f1d18b':'#202633'} emissive={doorOpen<0.08?'#c38c49':'#000000'} emissiveIntensity={0.45}/></mesh>
  </>;
 };
@@ -189,7 +189,7 @@ const ElevatorLights = ({f}: {f:number})=>{
    <mesh position={[0,3.0,z]}><boxGeometry args={[0.68,0.08,0.38]}/><meshToonMaterial color="#ffe4bb" emissive="#ffca83" emissiveIntensity={rt<3?0.3:0.65}/></mesh>
    <pointLight position={[0,2.82,z]} intensity={rt<3?1.3:2.0} distance={5} color="#efbe8b"/>
   </group>)}
-  <pointLight position={[0,2.6,0.1]} intensity={2.1} distance={5} color="#7f9ec9"/>
+  <pointLight position={[0,2.6,0.1]} intensity={0.8} distance={5} color="#a1a6a0"/>
  </>;
 };
 export const SetBefore:React.FC<P>=({d,f})=><>
@@ -217,9 +217,11 @@ export const SetAfter:React.FC<P>=({d,f})=>{
    <mesh position={[0,0,0.021]}><planeGeometry args={[0.23,0.42]}/><meshBasicMaterial color="#86b6ee" /></mesh>
   </group>
   <group position={[-5.4,0,-19.3]} rotation={[0,Math.PI,0]}>
-   <mesh position={[0,1.55,0]}><boxGeometry args={[3.9,3.1,0.14]}/><meshToonMaterial color="#2b3443"/></mesh>
-   <mesh position={[1.8,1.45,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#3d4653"/></mesh>
-   <mesh position={[-1.82,1.4,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#3d4653"/></mesh>
+   <mesh position={[-1.42,1.55,0]}><boxGeometry args={[1.05,3.1,0.14]}/><meshToonMaterial color="#625b52"/></mesh>
+   <mesh position={[1.42,1.55,0]}><boxGeometry args={[1.05,3.1,0.14]}/><meshToonMaterial color="#625b52"/></mesh>
+   <mesh position={[0,2.75,0]}><boxGeometry args={[1.9,0.7,0.14]}/><meshToonMaterial color="#625b52"/></mesh>
+   <mesh position={[1.8,1.45,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#756c60"/></mesh>
+   <mesh position={[-1.82,1.4,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#756c60"/></mesh>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.025,-0.1]}><planeGeometry args={[3.8,4.2]}/><meshToonMaterial color="#655d58"/></mesh>
    <MainPanel lit12={true} lit13={doubleTime} ground={false}/>
   </group>
