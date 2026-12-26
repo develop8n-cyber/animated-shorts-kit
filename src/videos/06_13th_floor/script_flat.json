@@ -1,0 +1,99 @@
+{
+  "title": "The 13th Floor",
+  "voice": "am_fenrir",
+  "speed": 1.3,
+  "lead": 0.1,
+  "outro": 0.2,
+  "gap": 0.08,
+  "room": 0.1,
+  "vary": 0.02,
+  "lines": [
+    {
+      "text": "You live on the 12th floor."
+    },
+    {
+      "text": "But tonight, your elevator takes you somewhere your building says doesn't exist."
+    },
+    {
+      "text": "You enter your apartment elevator."
+    },
+    {
+      "text": "You're tired, and you just want to go home."
+    },
+    {
+      "text": "You press 12.",
+      "say": "You press twelve."
+    },
+    {
+      "text": "But halfway up, another button lights up."
+    },
+    {
+      "text": "13.",
+      "say": "Thirteen."
+    },
+    {
+      "text": "You didn't press it."
+    },
+    {
+      "text": "The elevator stops."
+    },
+    {
+      "text": "The doors open."
+    },
+    {
+      "text": "It's your floor."
+    },
+    {
+      "text": "Same carpet. Same lights. Same apartment doors."
+    },
+    {
+      "text": "Except every single door has your apartment number."
+    },
+    {
+      "text": "At the end of the hallway, one door is open."
+    },
+    {
+      "text": "And from inside, you hear someone calling your name."
+    },
+    {
+      "text": "It's your voice."
+    },
+    {
+      "text": "You call building security."
+    },
+    {
+      "text": "They tell you something strange."
+    },
+    {
+      "text": "Your building only has 12 floors.",
+      "say": "Your building only has twelve floors."
+    },
+    {
+      "text": "You rush back into the elevator and press Ground."
+    },
+    {
+      "text": "The doors open."
+    },
+    {
+      "text": "You're back in the same hallway."
+    },
+    {
+      "text": "But this time, the open apartment is behind you."
+    },
+    {
+      "text": "You look inside."
+    },
+    {
+      "text": "And there's someone standing in your elevator, pressing the 13th-floor button."
+    },
+    {
+      "text": "It's you."
+    },
+    {
+      "text": "Maybe the 13th floor doesn't exist."
+    },
+    {
+      "text": "Maybe you're just the person who never made it out."
+    }
+  ]
+}
