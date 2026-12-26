@@ -34,27 +34,30 @@ jobs:
           echo "HF_HOME=$RUNNER_TEMP/hf-cache" >> "$GITHUB_ENV"
           echo "HF_HUB_DISABLE_TELEMETRY=1" >> "$GITHUB_ENV"
 
-      - name: Generate the approved B narrator reference with Kokoro
+      - name: Generate approved B reference in isolated Kokoro environment
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install "kokoro-onnx==0.7.0" "scipy>=1.13" "soundfile>=0.12"
-          python -m pip check
-          python tools/voice.py --download
+          python -m venv "$RUNNER_TEMP/kokoro-env"
+          "$RUNNER_TEMP/kokoro-env/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/kokoro-env/bin/python" -m pip install "kokoro-onnx==0.7.0" "scipy>=1.13" "soundfile>=0.12"
+          "$RUNNER_TEMP/kokoro-env/bin/python" -m pip check
+          "$RUNNER_TEMP/kokoro-env/bin/python" tools/voice.py --download
           mkdir -p "$RUNNER_TEMP/voice-reference"
           cp src/videos/06_13th_floor/script.json "$RUNNER_TEMP/voice-reference/script.json"
-          python tools/voice.py "$RUNNER_TEMP/voice-reference"
+          "$RUNNER_TEMP/kokoro-env/bin/python" tools/voice.py "$RUNNER_TEMP/voice-reference"
           cp "$RUNNER_TEMP/voice-reference/data/narration.wav" out-kokoro-reference.wav
 
-      - name: Install CPU-only Chatterbox
+      - name: Install CPU-only Chatterbox in its own environment
         run: |
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0" "torchaudio==2.6.0"
-          python -m pip install "chatterbox-tts==0.1.7" "soundfile>=0.12" "scipy>=1.13"
-          python -m pip check
-          python -c "import torch; from chatterbox.tts import ChatterboxTTS; print('torch', torch.__version__, 'cuda available', torch.cuda.is_available()); print('Chatterbox import OK')"
+          python -m venv "$RUNNER_TEMP/chatterbox-env"
+          "$RUNNER_TEMP/chatterbox-env/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/chatterbox-env/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0" "torchaudio==2.6.0"
+          "$RUNNER_TEMP/chatterbox-env/bin/python" -m pip install "chatterbox-tts==0.1.7" "scipy>=1.13" "soundfile>=0.12"
+          "$RUNNER_TEMP/chatterbox-env/bin/python" -m pip check
+          "$RUNNER_TEMP/chatterbox-env/bin/python" -c "import torch; from chatterbox.tts import ChatterboxTTS; print('torch', torch.__version__, 'cuda available', torch.cuda.is_available()); print('Chatterbox import OK')"
 
       - name: Generate expressive Chatterbox performance
         run: |
-          python tools/13th_floor_chatterbox.py \
+          "$RUNNER_TEMP/chatterbox-env/bin/python" tools/13th_floor_chatterbox.py \
             --script src/videos/06_13th_floor/script.json \
             --reference out-kokoro-reference.wav \
             --output 13th-floor-chatterbox-v2.wav \
@@ -63,7 +66,7 @@ jobs:
 
       - name: Generate original horror ambience and sound effects
         run: |
-          python tools/13th_floor_soundscape.py \
+          "$RUNNER_TEMP/chatterbox-env/bin/python" tools/13th_floor_soundscape.py \
             --voice 13th-floor-chatterbox-v2.wav \
             --timings 13th-floor-chatterbox-v2-lines.json \
             --mix 13th-floor-chatterbox-v2-mix.wav \
