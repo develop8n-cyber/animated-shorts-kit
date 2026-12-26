@@ -1,0 +1,169 @@
+{
+  "story": "great-wall-hidden-skeleton",
+  "version": "v1",
+  "title": "The Great Wall's Hidden Wooden Skeleton",
+  "target_seconds": 45,
+  "fps": 30,
+  "aspect_ratio": "9:16",
+  "narrator": "male Hindi fallback; Kokoro intentionally omitted",
+  "notes": "Rival dialogue and first failed test are fictionalized dramatization. Historical mechanism is based on Han-era western desert wall construction evidence.",
+  "lines": [
+    {
+      "id": 1,
+      "text": "Ek desert section mein, unhone Great Wall ke andar branches daba di thi.",
+      "spoken": "एक डेज़र्ट सेक्शन में, उन्होंने ग्रेट वॉल के अंदर ब्रांचेज़ दबा दी थीं।",
+      "delivery": {
+        "pace": 0.96,
+        "pitch": 48,
+        "parts": [
+          "Ek desert section mein",
+          "unhone Great Wall ke andar branches daba di thi"
+        ],
+        "pause_ms": 180
+      }
+    },
+    {
+      "id": 2,
+      "text": "You see, Great Wall centuries mein bani; har region ne apne local materials use kiye.",
+      "spoken": "यू सी, ग्रेट वॉल सेंचुरीज़ में बनी; हर रीजन ने अपने लोकल मटेरियल्स यूज़ किए।",
+      "delivery": {
+        "pace": 1,
+        "pitch": 48,
+        "parts": [
+          "You see",
+          "Great Wall centuries mein bani",
+          "har region ne apne local materials use kiye"
+        ],
+        "pause_ms": 150
+      }
+    },
+    {
+      "id": 3,
+      "text": "Han ke western desert mein pathar kam tha — ret, gravel, reeds aur red willow aas-paas milte the.",
+      "spoken": "हान के वेस्टर्न डेज़र्ट में पत्थर कम था — रेत, ग्रेवल, रीड्स और रेड विलो आसपास मिलते थे।",
+      "delivery": {
+        "pace": 0.97,
+        "pitch": 48,
+        "parts": [
+          "Han ke western desert mein pathar kam tha",
+          "ret gravel reeds aur red willow aas-paas milte the"
+        ],
+        "pause_ms": 160
+      }
+    },
+    {
+      "id": 4,
+      "text": "Branches? Fortress bana rahe ho ya jhaadi?",
+      "spoken": "ब्रांचेज़? फोर्ट्रेस बना रहे हो या झाड़ी?",
+      "delivery": {
+        "pace": 1.06,
+        "pitch": 63,
+        "parts": [
+          "Branches",
+          "Fortress bana rahe ho ya jhaadi"
+        ],
+        "pause_ms": 200
+      }
+    },
+    {
+      "id": 5,
+      "text": "Pehle test mein, loose ret hawa mein udti hai aur deewar ka kinara bikharne lagta hai.",
+      "spoken": "पहले टेस्ट में, लूज़ रेत हवा में उड़ती है और दीवार का किनारा बिखरने लगता है।",
+      "delivery": {
+        "pace": 1,
+        "pitch": 48,
+        "parts": [
+          "Pehle test mein",
+          "loose ret hawa mein udti hai",
+          "aur deewar ka kinara bikharne lagta hai"
+        ],
+        "pause_ms": 150
+      }
+    },
+    {
+      "id": 6,
+      "text": "Mitti aur gravel ki layer pack hoti hai. Phir timber frame mein agla layer.",
+      "spoken": "मिट्टी और ग्रेवल की लेयर पैक होती है। फिर टिम्बर फ्रेम में अगली लेयर।",
+      "delivery": {
+        "pace": 0.98,
+        "pitch": 48,
+        "parts": [
+          "Mitti aur gravel ki layer pack hoti hai",
+          "phir timber frame mein agla layer"
+        ],
+        "pause_ms": 150
+      }
+    },
+    {
+      "id": 7,
+      "text": "Red willow aur reeds bichhti hain. Layer, branches, layer.",
+      "spoken": "रेड विलो और रीड्स बिछती हैं। लेयर, ब्रांचेज़, लेयर।",
+      "delivery": {
+        "pace": 0.94,
+        "pitch": 48,
+        "parts": [
+          "Red willow aur reeds bichhti hain",
+          "layer branches layer"
+        ],
+        "pause_ms": 210
+      }
+    },
+    {
+      "id": 8,
+      "text": "Ab toh bushes bhi wall ke andar hain!",
+      "spoken": "अब तो बुशेज़ भी वॉल के अंदर हैं!",
+      "delivery": {
+        "pace": 1.04,
+        "pitch": 63,
+        "parts": [
+          "Ab toh bushes bhi",
+          "wall ke andar hain"
+        ],
+        "pause_ms": 180
+      }
+    },
+    {
+      "id": 9,
+      "text": "Wait — ye branches wall ko mazboot kaise banati hain?",
+      "spoken": "वेट — ये ब्रांचेज़ वॉल को मज़बूत कैसे बनाती हैं?",
+      "delivery": {
+        "pace": 0.95,
+        "pitch": 48,
+        "parts": [
+          "Wait",
+          "ye branches wall ko mazboot kaise banati hain"
+        ],
+        "pause_ms": 170
+      }
+    },
+    {
+      "id": 10,
+      "text": "You see, woody bundles packed earth ko reinforce karte hain, jaise roots soil ko pakadti hain.",
+      "spoken": "यू सी, वुडी बंडल्स पैक्ट अर्थ को रीइन्फोर्स करते हैं, जैसे रूट्स सॉइल को पकड़ती हैं।",
+      "delivery": {
+        "pace": 0.94,
+        "pitch": 48,
+        "parts": [
+          "You see",
+          "woody bundles packed earth ko reinforce karte hain",
+          "jaise roots soil ko pakadti hain"
+        ],
+        "pause_ms": 180
+      }
+    },
+    {
+      "id": 11,
+      "text": "Is desert wall ki sabse smart cheez... uske andar chhupi hui thi.",
+      "spoken": "इस डेज़र्ट वॉल की सबसे स्मार्ट चीज़... उसके अंदर छुपी हुई थी।",
+      "delivery": {
+        "pace": 0.92,
+        "pitch": 48,
+        "parts": [
+          "Is desert wall ki sabse smart cheez",
+          "uske andar chhupi hui thi"
+        ],
+        "pause_ms": 250
+      }
+    }
+  ]
+}
