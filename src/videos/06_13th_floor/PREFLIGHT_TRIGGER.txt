@@ -1,1 +1,3 @@
 Run approved Poly Haven asset downloads and refresh the voice audition v2. Only the approved 13 assets; do not render video.
+
+Run Chatterbox expressive voice and procedural horror soundscape audition v2. Keep source narration unchanged; do not render video.
