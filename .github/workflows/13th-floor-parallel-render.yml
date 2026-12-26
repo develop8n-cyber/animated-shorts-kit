@@ -34,9 +34,6 @@ jobs:
           - part: "03"
             start: 1198
             end: 1796
-          - part: "04"
-            start: 1797
-            end: 2395
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,13 +78,12 @@ jobs:
             --concurrency=1 \
             --gl=swangle \
             --timeout=300000
-          ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate -show_entries format=duration -of json "out/segment-${{ matrix.part }}.mp4" | tee "out/segment-${{ matrix.part }}.json"
+          test -s "out/segment-${{ matrix.part }}.mp4"
       - uses: actions/upload-artifact@v4
         with:
           name: 13th-floor-native-segment-${{ matrix.part }}
           path: |
             out/segment-${{ matrix.part }}.mp4
-            out/segment-${{ matrix.part }}.json
           retention-days: 3
 
   assemble:
@@ -120,6 +116,29 @@ jobs:
           AUDIO_FILE="$(find /tmp/13f-audio/extracted -type f -name '13th-floor-chatterbox-v4-mix-mastered.wav' -print -quit)"
           test -n "$AUDIO_FILE"
           cp "$AUDIO_FILE" public/06_13th_floor/audio_master.wav
+          # Segment 04 is rendered in the dedicated repair workflow and uploaded as a GitHub artifact.
+          mkdir -p /tmp/13f-part04
+          for attempt in $(seq 1 120); do
+            curl --fail --location \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GH_REPOSITORY/actions/runs/51961117368/artifacts?per_page=100" \
+              -o /tmp/13f-part04/artifacts.json
+            PART4_ID="$(jq -r '.artifacts[] | select(.name == "13th-floor-native-segment-04-repair" and .expired == false) | .id' /tmp/13f-part04/artifacts.json | head -n 1)"
+            if [ -n "$PART4_ID" ] && [ "$PART4_ID" != "null" ]; then break; fi
+            echo "Waiting for the dedicated GitHub render of segment 04; attempt $attempt/120"
+            sleep 15
+          done
+          test -n "$PART4_ID" && test "$PART4_ID" != "null"
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GH_REPOSITORY/actions/artifacts/$PART4_ID/zip" \
+            -o /tmp/13f-part04/segment-04.zip
+          unzip -oq /tmp/13f-part04/segment-04.zip -d /tmp/13f-part04/extracted
+          PART4_FILE="$(find /tmp/13f-part04/extracted -type f -name 'segment-04.mp4' -print -quit)"
+          test -n "$PART4_FILE"
+          cp "$PART4_FILE" out/segments/segment-04.mp4
           for part in 01 02 03 04; do test -s "out/segments/segment-$part.mp4"; done
       - name: Concatenate all native frames and mux voice plus SFX master
         run: |
