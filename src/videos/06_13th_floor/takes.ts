@@ -13,7 +13,7 @@ export const PROPS:Props={
   openDoor:[[-2.18,1.25,-19.2],[0.85,1.35,0.35]],
   phone:[[0.72,1.2,-12.35],[0.24,0.42,0.1]],
   groundButton:[[1.73,0.85,-0.17],[0.12,0.12,0.10]],
-  behindDoor:[[2.18,1.2,-19.3],[0.85,1.3,0.35]],
+  behindDoor:[[2.5,1.25,-19.3],[0.55,1.3,0.85]],
   doubleReveal:[[-5.4,1.15,-19.3],[2.1,1.45,2.4]],
   button13Double:[[-7.13,0.85,-18.85],[0.12,0.12,0.10]],
 };
@@ -55,7 +55,7 @@ export const TAKES:Take[]=[
   K(R.loop+1.8,'prop:hallwayDoors','WS',0,8,44,{move:'dolly',lead:0.3,dur:1.2,track:6})]},
  {name:'turn',why:'a continuous shoulder arc reveals the open apartment behind the resident',keys:[
   K(R.turn,'teen','MS',18,6,40,{push:1.05}),
-  K(R.turn+1.5,'prop:behindDoor','MCU',-88,5,38,{move:'arc',lead:0.3,dur:1.1,track:5})]},
+  K(R.turn+1.5,['teen','prop:behindDoor'],'MS',-35,5,40,{move:'arc',lead:0.3,dur:1.1,track:5})]},
  {name:'double',why:'travel through the impossible doorway, land on the identical double pressing 13',keys:[
   K(R.double,'prop:doubleReveal','WS',0,8,44,{push:1.03}),
   K(R.double+1.8,'prop:button13Double','MCU',90,4,36,{move:'arc',lead:0.3,dur:0.9,track:4}),

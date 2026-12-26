@@ -47,7 +47,7 @@ export function stage(f:number):Stage {
       P.push({who:'teen',p:[0,0,-5.5],...seq(lf,[[0,'idle','worried'],[55,'think','shock']]),gaze:[0,1.25,-17]});
       break;
     case 'turn':
-      P.push({who:'teen',p:[-1.45,0,-19.25],...seq(lf,[[0,'lookSide','worried'],[28,'lookSide','shock'],[70,'slump','shock']]),gaze:[-5.0,1.2,-19.3],sweat:true});
+      P.push({who:'teen',p:[0.85,0,-18.25],...seq(lf,[[0,'lookSide','worried'],[28,'lookSide','shock'],[70,'slump','shock']]),gaze:[2.5,1.2,-19.3],sweat:true});
       break;
     case 'double':
       P.push({who:'teen',p:[0,0,-9.1],...seq(lf,[[0,'idle','shock'],[46,'lookSide','shock'],[100,'slump','worried']]),gaze:[0,1.2,-19.4],sweat:true});

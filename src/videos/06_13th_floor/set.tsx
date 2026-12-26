@@ -196,14 +196,29 @@ const DoorsAndPlaques:React.FC=()=>{
    <Plaque key={'pr'+i} text="1204" p={[2.34,2.05,z]} ry={-Math.PI/2}/>
   ])}
   <WallDoor x={-2.43} z={-19.3} side={-1} open/>
-  <mesh position={[-2.18,1.22,-19.3]} rotation={[0,0.65,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
-  <mesh position={[-2.5,1.27,-19.3]}><boxGeometry args={[0.22,2.55,1.55]}/><meshToonMaterial color="#997a57"/></mesh>
+  {/* An open frame, not a solid slab: leave the 1204 doorway clear so the apartment interior is visible. */}
+  <mesh position={[-2.5,1.27,-20.0]}><boxGeometry args={[0.22,2.55,0.12]}/><meshToonMaterial color="#997a57"/></mesh>
+  <mesh position={[-2.5,1.27,-18.6]}><boxGeometry args={[0.22,2.55,0.12]}/><meshToonMaterial color="#997a57"/></mesh>
+  <mesh position={[-2.5,2.55,-19.3]}><boxGeometry args={[0.22,0.14,1.55]}/><meshToonMaterial color="#997a57"/></mesh>
+  <mesh position={[-2.18,1.22,-19.95]} rotation={[0,0.95,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
   <WallDoor x={2.43} z={-7.5} side={1} open/>
   <Plaque text="1204" p={[2.34,2.05,-7.5]} ry={-Math.PI/2}/>
   <mesh position={[2.18,1.22,-7.5]} rotation={[0,-0.65,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
   <WallDoor x={2.43} z={-19.3} side={1} open/>
   <Plaque text="1204" p={[2.34,2.05,-19.3]} ry={-Math.PI/2}/>
-  <mesh position={[2.18,1.22,-19.3]} rotation={[0,-0.65,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
+  {/* This reveal doorway stays fully open; camera looks into the apartment, not at a door slab. */}
+  <mesh position={[2.5,1.27,-20.0]}><boxGeometry args={[0.22,2.55,0.12]}/><meshToonMaterial color="#997a57"/></mesh>
+  <mesh position={[2.5,1.27,-18.6]}><boxGeometry args={[0.22,2.55,0.12]}/><meshToonMaterial color="#997a57"/></mesh>
+  <mesh position={[2.5,2.55,-19.3]}><boxGeometry args={[0.22,0.14,1.55]}/><meshToonMaterial color="#997a57"/></mesh>
+  {/* Shallow apartment interiors behind both open doorways: warm floor and back/side walls give the reveal real depth. */}
+  <mesh rotation={[-Math.PI/2,0,0]} position={[-4.35,-0.035,-19.3]}><planeGeometry args={[3.7,3.45]}/><meshToonMaterial color="#927a68"/></mesh>
+  <mesh position={[-6.25,1.4,-19.3]}><boxGeometry args={[0.12,2.8,3.55]}/><meshToonMaterial color="#a99786"/></mesh>
+  <mesh position={[-4.35,1.4,-17.55]}><boxGeometry args={[3.7,2.8,0.12]}/><meshToonMaterial color="#9c8979"/></mesh>
+  <mesh position={[-4.35,1.4,-21.05]}><boxGeometry args={[3.7,2.8,0.12]}/><meshToonMaterial color="#9c8979"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[4.35,-0.035,-19.3]}><planeGeometry args={[3.7,3.45]}/><meshToonMaterial color="#927a68"/></mesh>
+  <mesh position={[6.25,1.4,-19.3]}><boxGeometry args={[0.12,2.8,3.55]}/><meshToonMaterial color="#a99786"/></mesh>
+  <mesh position={[4.35,1.4,-17.55]}><boxGeometry args={[3.7,2.8,0.12]}/><meshToonMaterial color="#9c8979"/></mesh>
+  <mesh position={[4.35,1.4,-21.05]}><boxGeometry args={[3.7,2.8,0.12]}/><meshToonMaterial color="#9c8979"/></mesh>
   <LabelScreen text="ELEVATOR" p={[-2.1,2.2,-19.25]} ry={Math.PI/2}/>
  </>;
 };
@@ -237,10 +252,10 @@ export const SetAfter:React.FC<P>=({d,f})=>{
   <Model d={d} n="korean_fire_extinguisher_01" p={[2.19,0.12,-5.2]} s={0.55} r={[0,-Math.PI/2,0]}/>
   <Model d={d} n="painted_wooden_nightstand" p={[-1.5,0,-18.1]} s={0.55}/>
   <MainPanel lit12={rt>=SHOT_REAL.press12} lit13={lit} ground={rt>=SHOT_REAL.escape}/>
-  <group position={[0.72,1.2,-12.35]} rotation={[0,-0.16,0]}>
+  {rt>=SHOT_REAL.security-0.25 && rt<SHOT_REAL.escape&&<group position={[0.72,1.2,-12.35]} rotation={[0,-0.16,0]}>
    <mesh><boxGeometry args={[0.27,0.48,0.035]}/><meshToonMaterial color="#11151e"/></mesh>
    <PhoneDisplay/>
-  </group>
+  </group>}
   <group position={[-5.4,0,-19.3]} rotation={[0,Math.PI,0]}>
    <mesh position={[-1.42,1.55,0]}><boxGeometry args={[1.05,3.1,0.14]}/><meshToonMaterial color="#625b52"/></mesh>
    <mesh position={[1.42,1.55,0]}><boxGeometry args={[1.05,3.1,0.14]}/><meshToonMaterial color="#625b52"/></mesh>
@@ -250,6 +265,8 @@ export const SetAfter:React.FC<P>=({d,f})=>{
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.025,-0.1]}><planeGeometry args={[3.8,4.2]}/><meshToonMaterial color="#655d58"/></mesh>
    <MainPanel lit12={true} lit13={doubleTime} ground={false}/>
   </group>
+  {(rt>=SHOT_REAL.open-0.5&&rt<SHOT_REAL.escape)&&<pointLight position={[-4.35,2.25,-19.3]} intensity={4.2} distance={6} color="#ffd0a0"/>}
+  {(rt>=SHOT_REAL.turn-0.5&&rt<SHOT_REAL.double)&&<pointLight position={[4.35,2.25,-19.3]} intensity={4.2} distance={6} color="#ffd0a0"/>}
   {doubleTime&&<pointLight position={[-7.0,1.0,-18.85]} intensity={2.4} distance={1.5} color="#ffad58"/>}
  </>;
 };
