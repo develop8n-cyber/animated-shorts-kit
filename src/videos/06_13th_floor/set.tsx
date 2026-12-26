@@ -147,6 +147,22 @@ const LabelScreen = ({text,p,ry=0}: {text:string;p:V3;ry?:number})=>{
  },[text]);
  return <mesh position={p} rotation={[0,ry,0]}><planeGeometry args={[0.7,0.34]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>;
 };
+const PhoneDisplay:React.FC=()=>{
+ const map=useMemo(()=>{
+  const c=document.createElement('canvas');c.width=256;c.height=448;const g=c.getContext('2d')!;
+  const bg=g.createLinearGradient(0,0,0,448);bg.addColorStop(0,'#1b3348');bg.addColorStop(1,'#101923');g.fillStyle=bg;g.fillRect(0,0,256,448);
+  g.fillStyle='#8ea6ba';g.font='16px Arial';g.textAlign='center';g.fillText('9:41',128,34);
+  g.fillStyle='#f5f6f7';g.font='bold 25px Arial';g.fillText('BUILDING',128,103);g.fillText('SECURITY',128,135);
+  g.fillStyle='#9db5c7';g.font='15px Arial';g.fillText('CONNECTED',128,164);
+  g.beginPath();g.arc(128,258,54,0,Math.PI*2);g.fillStyle='#277d69';g.fill();
+  g.fillStyle='#ffffff';g.font='bold 58px Arial';g.fillText('☎',128,279);
+  g.fillStyle='#98aaba';g.font='15px Arial';g.fillText('00:14',128,340);
+  g.beginPath();g.arc(128,397,29,0,Math.PI*2);g.fillStyle='#c94d4d';g.fill();
+  g.fillStyle='#ffffff';g.font='bold 13px Arial';g.fillText('END',128,402);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+ },[]);
+ return <mesh position={[0,0,0.021]}><planeGeometry args={[0.23,0.42]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>;
+};
 const Floor = ({d,f}: {d:Assets|null;f:number})=>{
  const carpet=useMemo(()=>new THREE.MeshToonMaterial({color:'#d2c3ad',map:d?.tex.dirty_carpet??null}),[d]);
  const metal=useMemo(()=>new THREE.MeshToonMaterial({color:'#a6a79a',map:d?.tex.blue_metal_plate??null}),[d]);
@@ -160,7 +176,8 @@ const Floor = ({d,f}: {d:Assets|null;f:number})=>{
   <mesh position={[-2.5,1.55,-10.5]}><boxGeometry args={[0.12,3.1,16]}/><meshToonMaterial color="#70665b"/></mesh>
   <mesh position={[-2.5,1.55,-21]}><boxGeometry args={[0.12,3.1,2]}/><meshToonMaterial color="#70665b"/></mesh>
   <mesh position={[2.5,1.55,-4.625]}><boxGeometry args={[0.12,3.1,4.25]}/><meshToonMaterial color="#756c61"/></mesh>
-  <mesh position={[2.5,1.55,-15.125]}><boxGeometry args={[0.12,3.1,13.75]}/><meshToonMaterial color="#756c61"/></mesh>
+  <mesh position={[2.5,1.55,-13.3875]}><boxGeometry args={[0.12,3.1,10.275]}/><meshToonMaterial color="#756c61"/></mesh>
+  <mesh position={[2.5,1.55,-21.0375]}><boxGeometry args={[0.12,3.1,1.925]}/><meshToonMaterial color="#756c61"/></mesh>
   <mesh position={[-1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#5e6865"/></mesh>
   <mesh position={[1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#626b68"/></mesh>
   <mesh position={[-0.98-doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#6d6256"/></mesh>
@@ -184,6 +201,9 @@ const DoorsAndPlaques:React.FC=()=>{
   <WallDoor x={2.43} z={-7.5} side={1} open/>
   <Plaque text="1204" p={[2.34,2.05,-7.5]} ry={-Math.PI/2}/>
   <mesh position={[2.18,1.22,-7.5]} rotation={[0,-0.65,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
+  <WallDoor x={2.43} z={-19.3} side={1} open/>
+  <Plaque text="1204" p={[2.34,2.05,-19.3]} ry={-Math.PI/2}/>
+  <mesh position={[2.18,1.22,-19.3]} rotation={[0,-0.65,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
   <LabelScreen text="ELEVATOR" p={[-2.1,2.2,-19.25]} ry={Math.PI/2}/>
  </>;
 };
@@ -219,7 +239,7 @@ export const SetAfter:React.FC<P>=({d,f})=>{
   <MainPanel lit12={rt>=SHOT_REAL.press12} lit13={lit} ground={rt>=SHOT_REAL.escape}/>
   <group position={[0.72,1.2,-12.35]} rotation={[0,-0.16,0]}>
    <mesh><boxGeometry args={[0.27,0.48,0.035]}/><meshToonMaterial color="#11151e"/></mesh>
-   <mesh position={[0,0,0.021]}><planeGeometry args={[0.23,0.42]}/><meshBasicMaterial color="#86b6ee" /></mesh>
+   <PhoneDisplay/>
   </group>
   <group position={[-5.4,0,-19.3]} rotation={[0,Math.PI,0]}>
    <mesh position={[-1.42,1.55,0]}><boxGeometry args={[1.05,3.1,0.14]}/><meshToonMaterial color="#625b52"/></mesh>
