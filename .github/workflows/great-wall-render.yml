@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: great-wall-render-${{ github.ref }}
+  group: great-wall-render-\${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   render:
-    name: Install, validate and render native Remotion + Three.js
+    name: Install, validate, audition and render approved voice
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -50,37 +50,66 @@ jobs:
       - name: Ensure Remotion browser
         run: npx remotion browser ensure
 
-      - name: Generate Hindi narration and original music bed
+      - name: Generate A/B voice auditions; render only after approval
         run: python3 scripts/great_wall_audio.py
+
+      - name: Determine voice approval
+        id: decision
+        shell: bash
+        run: |
+          if [ -f src/great-wall/VOICE_APPROVED.txt ]; then
+            choice="$(tr -d '[:space:]' < src/great-wall/VOICE_APPROVED.txt | tr '[:lower:]' '[:upper:]')"
+            case "$choice" in A|B) echo "approved=true" >> "$GITHUB_OUTPUT"; echo "choice=$choice" >> "$GITHUB_OUTPUT";;
+              *) echo "VOICE_APPROVED.txt must contain A or B"; exit 1;;
+            esac
+          else
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "No voice approval: this run will stop after audition upload."
+          fi
 
       - name: Record optional WebGL diagnostics
         continue-on-error: true
         run: npx remotion gpu --gl=swangle
 
-      - name: Validate composition registration
+      - name: Validate native Remotion composition and Three.js bundle
         run: npx remotion compositions src/great-wall-index.ts --gl=swangle
 
-      - name: Render low-resolution preview
+      - name: Upload A/B audition for user decision
+        if: steps.decision.outputs.approved != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: great-wall-voice-a-b-v1
+          path: |
+            public/great-wall/voice-A.mp3
+            public/great-wall/voice-B.mp3
+            src/great-wall/script.json
+          retention-days: 14
+
+      - name: Render low-resolution preview after voice approval
+        if: steps.decision.outputs.approved == 'true'
         run: |
           mkdir -p out/great-wall-hidden-skeleton
           npx remotion render src/great-wall-index.ts GreatWallPreview out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-preview-540x960.mp4 \
             --codec=h264 --pixel-format=yuv420p --concurrency=2 --gl=swangle --timeout=300000
 
-      - name: Render full portrait MP4
+      - name: Render full portrait MP4 after voice approval
+        if: steps.decision.outputs.approved == 'true'
         run: |
           npx remotion render src/great-wall-index.ts GreatWallFull out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4 \
             --codec=h264 --pixel-format=yuv420p --concurrency=2 --gl=swangle --timeout=300000
 
       - name: Verify exported MP4 metadata
+        if: steps.decision.outputs.approved == 'true'
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,channels,sample_rate -of json out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4)" = "1080"
           test "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/great-wall-hidden-skeleton/great-wall-hidden-skeleton-v1-1080x1920.mp4)" = "1920"
 
-      - name: Upload rendered videos and voice assets
+      - name: Upload final render and approved audio
+        if: steps.decision.outputs.approved == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: great-wall-hidden-skeleton-v1
+          name: great-wall-hidden-skeleton-v1-final
           path: |
             out/great-wall-hidden-skeleton/*.mp4
             public/great-wall/voice.mp3
