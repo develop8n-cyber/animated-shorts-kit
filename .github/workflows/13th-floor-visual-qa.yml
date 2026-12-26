@@ -1,0 +1,95 @@
+name: 13th Floor — representative-frame visual QA
+
+on:
+  push:
+    branches: [13th-floor-v1]
+    paths:
+      - '.github/workflows/13th-floor-visual-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: 13th-floor-visual-qa-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  render-qa-frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install locked Remotion and Three.js dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          mkdir -p /tmp/13th-floor-audio public/06_13th_floor out/qa
+
+      - name: Retrieve approved audio and generate the exact story timeline
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/17906029187/zip" \
+            -o /tmp/13th-floor-audio/approved-audio.zip
+          unzip -oq /tmp/13th-floor-audio/approved-audio.zip -d /tmp/13th-floor-audio/extracted
+          AUDIO_FILE="$(find /tmp/13th-floor-audio/extracted -type f -name '13th-floor-chatterbox-v4-mix-mastered.wav' -print -quit)"
+          LINES_FILE="$(find /tmp/13th-floor-audio/extracted -type f -name '13th-floor-chatterbox-v4-lines.json' -print -quit)"
+          test -n "${AUDIO_FILE}" && test -n "${LINES_FILE}"
+          cp "${AUDIO_FILE}" public/06_13th_floor/audio_master.wav
+          python3 tools/build_13th_floor_timeline.py \
+            "${LINES_FILE}" public/06_13th_floor/audio_master.wav \
+            src/videos/06_13th_floor/timeline.ts
+          npx tsc --project src/videos/06_13th_floor/tsconfig.json --noEmit
+
+      - name: Render representative full-resolution frames from every story beat
+        env:
+          VIDEO: 06_13th_floor
+          REMOTION_LOOK: full
+        run: |
+          set -euo pipefail
+          frames=(0 165 240 300 390 450 570 630 690 780 870 930 960 1020 1050 1125 1200 1260 1320 1380 1410 1470 1500 1650 1800 2100 2350)
+          : > out/qa/frame-map.txt
+          for f in "${frames[@]}"; do
+            echo "Rendering representative frame ${f}/2395"
+            npx remotion still src/index.ts Video "out/qa/frame-${f}.png" \
+              --frame="${f}" --gl=swangle --timeout=300000
+            echo "${f} -> frame-${f}.png" >> out/qa/frame-map.txt
+          done
+
+      - name: Build a contact sheet for visual inspection
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          frames = sorted(Path("out/qa").glob("frame-*.png"), key=lambda p: int(p.stem.split("-")[1]))
+          assert len(frames) == 27, f"Expected 27 QA frames, got {len(frames)}"
+          Path("out/qa/frames.txt").write_text(
+              "".join(f"file '{p.resolve()}'\\n" for p in frames), encoding="utf-8"
+          )
+          PY
+          ffmpeg -y -f concat -safe 0 -i out/qa/frames.txt \
+            -vf "scale=270:480:flags=lanczos,tile=4x7" \
+            -frames:v 1 -q:v 3 out/qa/contact-sheet.jpg
+          test -s out/qa/contact-sheet.jpg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 13th-floor-representative-visual-qa
+          path: out/qa/
+          retention-days: 14
