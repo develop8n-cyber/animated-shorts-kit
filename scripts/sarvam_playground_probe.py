@@ -20,7 +20,7 @@ page_errors = []
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(accept_downloads=True)
-    page = context.new_page(viewport={"width": 1440, "height": 1100})
+    page = context.new_page()\n    page.set_viewport_size({"width": 1440, "height": 1100})
     page.set_default_timeout(25000)
     page.on("pageerror", lambda e: page_errors.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
