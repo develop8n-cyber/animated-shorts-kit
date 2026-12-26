@@ -50,10 +50,8 @@ with sync_playwright() as p:
     textarea = page.locator("textarea").first
     textarea.fill(TEXT)
 
-    # Select the male Manan voice card, then use the playground's preview/generate control.
-    manan = page.get_by_text("Manan", exact=True).first
-    manan.click()
-    page.wait_for_timeout(1000)
+    # Do not click the small voice-sample previews. The large black play button in the text panel generates speech.
+    page.wait_for_timeout(750)
 
     controls = []
     for i, el in enumerate(page.get_by_role("button").all()):
@@ -71,12 +69,12 @@ with sync_playwright() as p:
         except Exception:
             pass
 
-    # The TTS widget's unlabeled round button sits directly beneath the text box.
+    # The first unlabeled button is the large black play button beneath the text box (not the small voice demos).
     blank = [el for el in page.get_by_role("button").all() if el.is_visible() and not (el.inner_text() or "").strip()]
     if not blank:
-        raise RuntimeError("Could not locate the TTS generate/play control.")
-    # It is the only unlabeled button inside the narration panel.
-    blank[-1].click()
+        raise RuntimeError("Could not locate the TTS generate/play control. Visible buttons: " + json.dumps(controls, ensure_ascii=False))
+    generate_button = blank[0]
+    generate_button.click()
     try:
         page.wait_for_function(
             "() => document.querySelectorAll('audio').length > 0 || document.body.innerText.toLowerCase().includes('error')",
