@@ -15,9 +15,8 @@ MODEL_DIR = ROOT / ".cache" / "mithi-v2-flash"
 OUT.mkdir(parents=True, exist_ok=True)
 MODEL_DIR.parent.mkdir(parents=True, exist_ok=True)
 
-# Mostly Hindi spoken naturally, while retaining the technical terms central to the story.
-# The Hindi model receives Devanagari so it does not switch to an English phoneme path mid-word.
-TEXT = """चीन की Great Wall के कुछ रेगिस्तानी हिस्सों के अंदर, सूखी टहनियों की परतें छिपी थीं।
+# Hindi narration is kept in Devanagari for consistent Hindi phonemisation and natural loanword pronunciation.
+TEXT = """चीन की ग्रेट वॉल के कुछ रेगिस्तानी हिस्सों के अंदर, सूखी टहनियों की परतें छिपी थीं।
 हान वंश के दौर में, पश्चिमी रेगिस्तान के कारीगर मिट्टी और बजरी को दबाकर जमाते थे।
 फिर बीच में सरकंडे और टैमेरिस्क की सूखी टहनियाँ बिछाते... और ऊपर से मिट्टी की एक और परत दबा देते।
 एक मज़दूर हँस पड़ा: “झाड़ियाँ? इनसे दीवार मज़बूत होगी?”
