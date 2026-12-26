@@ -156,7 +156,9 @@ def phone_static(dur=1.1):
 def whoosh(dur=0.42):
     n = int(dur * SR)
     t = np.linspace(0, 1, n, dtype=np.float32)
-    audio = filtered_noise(dur, 180, 2400) * np.sin(np.pi * t) ** 1.5
+    # Clamp the final floating-point epsilon below zero before the fractional power.
+    envelope = np.maximum(0.0, np.sin(np.pi * t)) ** 1.5
+    audio = filtered_noise(dur, 180, 2400) * envelope
     return require_finite("transition whoosh", audio.astype(np.float32))
 
 
