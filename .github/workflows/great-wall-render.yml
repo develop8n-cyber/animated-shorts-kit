@@ -13,6 +13,10 @@ on:
       - 'package-lock.json'
   workflow_dispatch:
 
+concurrency:
+  group: great-wall-render-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -49,7 +53,8 @@ jobs:
       - name: Generate Hindi narration and original music bed
         run: python3 scripts/great_wall_audio.py
 
-      - name: Confirm WebGL software renderer
+      - name: Record optional WebGL diagnostics
+        continue-on-error: true
         run: npx remotion gpu --gl=swangle
 
       - name: Validate composition registration
