@@ -7,7 +7,7 @@ import type {Tod} from '../../engine/look/look';
 import type {Stage} from './stage';
 import {SHOT_REAL} from './timeline';
 
-export const AUDIO:{voice:string|null;bed:string|null}={voice:'06_13th_floor/audio_master.mp3',bed:null};
+export const AUDIO:{voice:string|null;bed:string|null}={voice:'06_13th_floor/audio_master.wav',bed:null};
 type V3=[number,number,number];
 const MODEL_NAMES=['security_camera_02','fire_alarm','ornate_mirror_01','modern_ceiling_lamp_01','hanging_industrial_lamp','potted_plant_04','korean_fire_extinguisher_01','painted_wooden_nightstand'] as const;
 const TEX_NAMES=['beige_wall_001','concrete_wall_008','wood_floor','dirty_carpet','blue_metal_plate'] as const;
