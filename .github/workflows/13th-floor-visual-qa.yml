@@ -5,6 +5,8 @@ on:
     branches: [13th-floor-v1]
     paths:
       - '.github/workflows/13th-floor-visual-qa.yml'
+      - 'src/videos/06_13th_floor/**'
+      - 'src/engine/**'
   workflow_dispatch:
 
 permissions:

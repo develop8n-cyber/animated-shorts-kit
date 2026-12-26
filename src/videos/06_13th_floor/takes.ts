@@ -43,7 +43,7 @@ export const TAKES:Take[]=[
   K(R.open+1.5,'prop:openDoor','MCU',8,7,38,{move:'dolly',lead:0.3,dur:1.3,track:6})]},
  {name:'voice',why:'dark doorway silhouette then rack attention back to the listening resident',keys:[
   K(R.voice,'teen','MCU',-24,5,39,{push:1.05}),
-  K(R.voice+1.5,'prop:openDoor','MCU',-12,6,38,{move:'arc',lead:0.3,dur:1.1,track:5})]},
+  K(R.voice+1.5,'prop:openDoor','MCU',12,6,38,{move:'arc',lead:0.3,dur:1.1,track:5})]},
  {name:'security',why:'phone insert then the cold screen glow across the reaction',keys:[
   K(R.security,'prop:phone','CU',-15,4,36,{push:1.05}),
   K(R.security+1.3,'teen','MCU',-18,4,39,{move:'arc',lead:0.3,dur:0.9,track:5})]},
