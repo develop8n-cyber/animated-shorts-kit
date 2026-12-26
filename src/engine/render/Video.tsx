@@ -51,7 +51,7 @@ const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, e
   const sh = shotAt(f), wk = !!INTERIOR && INTERIOR.shots.includes(sh.name), ox = wk ? INTERIOR.centre[0] : Math.max(-40, Math.min(40, at.x)), oz = wk ? INTERIOR.centre[1] : Math.max(2, Math.min(16, at.z));
   const sw = extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0;   // time-lapse: the sun swings across the street
   const P = LOOK_PREM, IN0 = wk ? P.interior : null;
-  const IN = IN0 ? {...IN0, cool: XV('icoollight', (STORY_LOOK as any).INTERIOR_COOL ?? IN0.cool)} : null;   // story-level control prevents the default blue interior fill overwhelming practicals
+  const IN = IN0 ? {...IN0, ...((STORY_LOOK as any).INTERIOR_LIGHT ?? {}), cool: XV('icoollight', (STORY_LOOK as any).INTERIOR_LIGHT?.cool ?? IN0.cool)} : null;   // story-owned interior balance overrides the generic blue workshop preset
   keyT.position.set(ox, 0, oz); poolT.position.set(...(IN ? INTERIOR.pool : [2.6, 0, 2.7]) as V3);
   const L0 = LOOK_LIGHT[todAt(f)];   // LOOK rig
   const WL = XV('wl', (STORY_LOOK as any).WORLD ?? 1);   // world-light scale (cut-out characters are unlit, so only the set darkens)
