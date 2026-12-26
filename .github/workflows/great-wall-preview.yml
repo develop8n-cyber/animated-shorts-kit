@@ -64,7 +64,7 @@ jobs:
 
       - name: Install Whisper word-timing aligner
         run: |
-          python -m pip install --disable-pip-version-check "faster-whisper==1.1.1"
+          python -m pip install --disable-pip-version-check "av==18.1.1" "faster-whisper==1.1.1"
 
       - name: Align the scene cuts to the actual Hindi narration
         run: python scripts/align_great_wall_voice.py
