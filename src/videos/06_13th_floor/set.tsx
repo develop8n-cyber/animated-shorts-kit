@@ -48,7 +48,7 @@ const makeModel=(n:ModelName):THREE.Object3D=>{
  }else if(n==='hanging_industrial_lamp'){
   cyl(g,0.035,0.035,0.72,[0,0.25,0],'#343a44');cyl(g,0.14,0.14,0.06,[0,-0.11,0],'#4e535a');
   const shade=new THREE.Mesh(new THREE.ConeGeometry(0.52,0.38,24,1,true),mat('#343944'));shade.position.set(0,-0.32,0);shade.rotation.x=Math.PI;g.add(shade);
-  cyl(g,0.35,0.35,0.035,[0,-0.48,0],'#ffdca6','#ffbd72');
+  cyl(g,0.35,0.35,0.035,[0,-0.48,0],'#ffdca6');
  }else if(n==='potted_plant_04'){
   cyl(g,0.34,0.24,0.54,[0,0.27,0],'#745247');cyl(g,0.25,0.25,0.035,[0,0.55,0],'#282d2b');
   for(let i=0;i<7;i++){const a=i*Math.PI*2/7, x=Math.cos(a)*0.22,z=Math.sin(a)*0.22;
@@ -76,7 +76,7 @@ const makeTexture=(n:TexName)=>{
 };
 const loadAssets=async():Promise<Assets>=>{
  const models=Object.fromEntries(MODEL_NAMES.map(n=>[n,makeModel(n)])) as Record<ModelName,THREE.Object3D>;
- const tex=Object.fromEntries(TEX_NAMES.map(n=>[n,makeTexture(n)])) as Record<TexName,THREE.Texture>;
+ const tex=Object.fromEntries(TEX_NAMES.map(n=>[n,makeTexture(n)])) as unknown as Record<TexName,THREE.Texture>;
  return {models,tex};
 };
 let cached:Assets|null=null,loading:Promise<Assets>|null=null;
