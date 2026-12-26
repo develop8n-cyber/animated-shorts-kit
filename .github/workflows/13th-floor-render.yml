@@ -15,7 +15,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: 13th-floor-native-render-${{ github.ref }}
+  group: 13th-floor-native-render-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
