@@ -6,26 +6,27 @@ import {
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 
+import {CUTS} from './timing';
+
 const FPS = 30;
-const DURATION = 45 * FPS;
-const CUTS = [0, 114, 246, 369, 465, 606, 783, 915, 1020, 1092, 1233, 1350];
 const CAPTIONS = [
-  'Ek desert section mein, unhone Great Wall ke andar branches daba di thi.',
-  'You see, Great Wall centuries mein bani; har region ne apne local materials use kiye.',
-  'Han ke western desert mein pathar kam tha — ret, gravel, reeds aur red willow aas-paas milte the.',
-  'Branches? Fortress bana rahe ho ya jhaadi?',
-  'Pehle test mein, loose ret hawa mein udti hai aur deewar ka kinara bikharne lagta hai.',
-  'Mitti aur gravel ki layer pack hoti hai. Phir timber frame mein agla layer.',
-  'Red willow aur reeds bichhti hain. Layer, branches, layer.',
-  'Ab toh bushes bhi wall ke andar hain!',
-  'Wait — ye branches wall ko mazboot kaise banati hain?',
-  'You see, woody bundles packed earth ko reinforce karte hain, jaise roots soil ko pakadti hain.',
-  'Is desert wall ki sabse smart cheez... uske andar chhupi hui thi.',
+  'ग्रेट वॉल के कुछ रेगिस्तानी हिस्सों के अंदर, सूखी टहनियाँ छिपी थीं।',
+  'हान वंश के दौर में, पश्चिमी रेगिस्तान में कारीगर मिट्टी और बजरी जमाते थे।',
+  'मिट्टी और बजरी को दबाकर, दीवार की पहली परत बनाई जाती थी।',
+  'सरकंडे और टैमेरिस्क की टहनियाँ बीच की परतों में बिछाई जाती थीं।',
+  '“झाड़ियाँ? इनसे दीवार मज़बूत होगी?”',
+  'पहले ढीली रेत हवा में उड़ने लगी।',
+  'कारीगर मिट्टी और टहनियों को परत-दर-परत जमाते थे।',
+  'हर नई परत के बीच, सूखी टहनियों के गुच्छे छिपे थे।',
+  'जैसे जड़ें ज़मीन को थामती हैं...',
+  'वैसे ये लकड़ी के गुच्छे packed earth को reinforce करते थे।',
+  'इस दीवार का राज उसकी मोटाई में नहीं — भीतर छिपी टहनियों में था।',
 ];
 const LABELS = [
-  'THE HIDDEN STRUCTURE', 'A WALL BUILT OVER CENTURIES', 'THE WESTERN DESERT',
-  'THE MOCKERY', 'THE FIRST FAILURE', 'BUILDING THE CORE', 'LAYER BY LAYER',
-  'THE RIVAL RETURNS', 'LOOK CLOSER', 'ROOTS HOLD SOIL', 'THE STING',
+  'THE HIDDEN STRUCTURE', 'HAN DYNASTY DESERT', 'PACKED EARTH',
+  'REEDS & TAMARISK', 'THE MOCKERY', 'THE FIRST FAILURE',
+  'LAYER BY LAYER', 'HIDDEN REINFORCEMENT', 'ROOTS HOLD SOIL',
+  'EARTH REINFORCED', 'THE SECRET INSIDE',
 ];
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 const shotAt = (f: number) => {
@@ -72,9 +73,9 @@ const CameraRig: React.FC<{frame: number}> = ({frame}) => {
 const Desert: React.FC<{frame: number; shot: number}> = ({frame, shot}) => {
   const revealT = clamp01((frame - CUTS[6]) / 58);
   const collapseT = clamp01((frame - CUTS[4]) / 75);
-  const showCut = [0, 5, 6, 8, 9].includes(shot);
-  const showFrame = shot === 5 || shot === 6;
-  const showRoots = shot === 9;
+  const showCut = [0, 5, 6, 7, 8, 9].includes(shot);
+  const showFrame = shot === 5 || shot === 6 || shot === 7;
+  const showRoots = shot === 8 || shot === 9;
   return (
     <>
       <color attach="background" args={['#e9b879']} />
@@ -267,8 +268,8 @@ const Worker2D: React.FC<{role: 'hero'|'rival'; pose: 'talk'|'work'|'smirk'}> = 
 const Overlay: React.FC<{frame: number; shot: number; width: number; height: number}> = ({frame, shot, width, height}) => {
   const titleOpacity = interpolate(frame - CUTS[shot], [0, 14], [0, 1], {extrapolateLeft:'clamp', extrapolateRight:'clamp'});
   const showHero = shot === 5 || shot === 9;
-  const showRival = shot === 3 || shot === 7;
-  const textSize = width < 700 ? 25 : 40;
+  const showRival = shot === 4;
+  const textSize = width < 700 ? 19 : 32;
   return (
     <AbsoluteFill style={{pointerEvents:'none'}}>
       <div style={{position:'absolute', top:height*0.055, left:0, right:0, textAlign:'center', opacity:titleOpacity}}>
@@ -282,11 +283,11 @@ const Overlay: React.FC<{frame: number; shot: number; width: number; height: num
       {showRival ? <div style={{position:'absolute', right:width*0.015, bottom:height*0.18, transform:'scale('+(width/1080)+')', transformOrigin:'bottom right'}}>
         <Worker2D role="rival" pose="smirk"/>
       </div> : null}
-      {shot === 3 || shot === 7 ? <div style={{position:'absolute', right:width*0.05, bottom:height*0.48, background:'#fff0d7', color:'#583522', borderRadius:18, padding:'12px 18px', fontSize:width<700?18:30, fontWeight:900, boxShadow:'0 8px 20px rgba(0,0,0,.25)'}}>
-        {shot === 3 ? 'BRANCHES?!' : 'BUSHES INSIDE?!'}
+      {shot === 4 ? <div style={{position:'absolute', right:width*0.05, bottom:height*0.48, background:'#fff0d7', color:'#583522', borderRadius:18, padding:'12px 18px', fontSize:width<700?18:30, fontWeight:900, boxShadow:'0 8px 20px rgba(0,0,0,.25)'}}>
+        झाड़ियाँ?!
       </div> : null}
       <div style={{position:'absolute', left:'5%', right:'5%', bottom:'5.2%', display:'flex', justifyContent:'center'}}>
-        <div style={{maxWidth:'100%', padding:'18px 24px', borderRadius:18, background:'rgba(27,20,16,.78)', border:'1px solid rgba(255,221,176,.42)', color:'#fff6e9', textAlign:'center', fontFamily:'Arial, sans-serif', fontSize:textSize, fontWeight:800, lineHeight:1.24, textShadow:'0 2px 8px rgba(0,0,0,.7)'}}>
+        <div style={{maxWidth:'100%', padding:'18px 24px', borderRadius:18, background:'rgba(27,20,16,.78)', border:'1px solid rgba(255,221,176,.42)', color:'#fff6e9', textAlign:'center', fontFamily:'Noto Sans Devanagari, Nirmala UI, Arial, sans-serif', fontSize:textSize, fontWeight:800, lineHeight:1.3, textShadow:'0 2px 8px rgba(0,0,0,.7)'}}>
           {CAPTIONS[shot]}
         </div>
       </div>
@@ -301,7 +302,6 @@ export const GreatWall: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor:'#e9b879'}}>
       <Audio src={staticFile('great-wall/voice.mp3')} volume={1} />
-      <Audio src={staticFile('great-wall/music.mp3')} volume={0.2} />
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias:true}} camera={{fov:40, near:0.1, far:200}}>
         <CameraRig frame={frame}/>
         <Desert frame={frame} shot={shot}/>
