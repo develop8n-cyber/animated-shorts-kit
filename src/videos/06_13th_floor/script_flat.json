@@ -1,15 +1,16 @@
 {
   "title": "The 13th Floor",
   "voice": "am_fenrir",
-  "speed": 1.3,
+  "speed": 1.24,
   "lead": 0.1,
   "outro": 0.2,
-  "gap": 0.08,
+  "gap": 0.1,
   "room": 0.1,
   "vary": 0.02,
   "lines": [
     {
-      "text": "You live on the 12th floor."
+      "text": "You live on the 12th floor.",
+      "say": "You live on the twelfth floor."
     },
     {
       "text": "But tonight, your elevator takes you somewhere your building says doesn't exist."
@@ -90,10 +91,12 @@
       "text": "It's you."
     },
     {
-      "text": "Maybe the 13th floor doesn't exist."
+      "text": "Maybe the 13th floor doesn't exist.",
+      "say": "Maybe the thirteenth floor doesn't exist."
     },
     {
-      "text": "Maybe you're just the person who never made it out."
+      "text": "Maybe you're just the person who never made it out.",
+      "say": "Maybe you're just the person who never made it out."
     }
   ]
 }
