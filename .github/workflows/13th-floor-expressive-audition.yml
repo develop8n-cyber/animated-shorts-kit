@@ -60,65 +60,91 @@ jobs:
           "$RUNNER_TEMP/chatterbox-env/bin/python" -m pip check
           "$RUNNER_TEMP/chatterbox-env/bin/python" -c "import torch; from chatterbox.tts import ChatterboxTTS; print('torch', torch.__version__, 'cuda available', torch.cuda.is_available()); print('Chatterbox import OK')"
 
+      - name: Smoke-test every procedural horror sound generator
+        run: |
+          "$RUNNER_TEMP/chatterbox-env/bin/python" - <<'PY'
+          import importlib.util
+          import numpy as np
+          spec = importlib.util.spec_from_file_location("soundscape", "tools/13th_floor_soundscape.py")
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          checks = {
+              "whoosh-0.32": mod.whoosh(0.32),
+              "whoosh-0.48": mod.whoosh(0.48),
+              "whoosh-0.65": mod.whoosh(0.65),
+              "door-close": mod.door_slide(1.15, False),
+              "door-open": mod.door_slide(1.35, True),
+              "elevator-motor": mod.elevator_motor(2.0, True),
+              "footstep": mod.footstep(),
+              "door-creak": mod.creak(0.95),
+              "phone-static": mod.phone_static(1.15),
+              "low-impact": mod.low_hit(),
+          }
+          for name, audio in checks.items():
+              assert audio.size > 0 and np.isfinite(audio).all(), name
+              print(name, "OK", len(audio), "samples")
+          print("All procedural SFX smoke tests passed.")
+          PY
+
       - name: Generate expressive Chatterbox narration
         run: |
           "$RUNNER_TEMP/chatterbox-env/bin/python" tools/13th_floor_chatterbox.py \
             --script src/videos/06_13th_floor/script.json \
             --reference out-kokoro-reference.wav \
             --reference-lines out-kokoro-reference-lines.json \
-            --output 13th-floor-chatterbox-v3.wav \
-            --timings 13th-floor-chatterbox-v3-lines.json \
-            --report 13th-floor-chatterbox-v3-report.json
+            --output 13th-floor-chatterbox-v4.wav \
+            --timings 13th-floor-chatterbox-v4-lines.json \
+            --report 13th-floor-chatterbox-v4-report.json
 
       - name: Generate original horror ambience and sound effects
         run: |
           "$RUNNER_TEMP/chatterbox-env/bin/python" tools/13th_floor_soundscape.py \
-            --voice 13th-floor-chatterbox-v3.wav \
-            --timings 13th-floor-chatterbox-v3-lines.json \
-            --mix 13th-floor-chatterbox-v3-mix.wav \
+            --voice 13th-floor-chatterbox-v4.wav \
+            --timings 13th-floor-chatterbox-v4-lines.json \
+            --mix 13th-floor-chatterbox-v4-mix.wav \
             --sfx 13th-floor-sfx-only.wav \
             --report 13th-floor-sound-design-report.json
 
       - name: Master narration, full mix, and SFX stem
         run: |
-          ffmpeg -y -i 13th-floor-chatterbox-v3.wav \
+          ffmpeg -y -i 13th-floor-chatterbox-v4.wav \
             -af "loudnorm=I=-16:TP=-1.5:LRA=8" -ar 48000 -c:a pcm_s24le \
-            13th-floor-chatterbox-v3-mastered.wav
-          ffmpeg -y -i 13th-floor-chatterbox-v3-mix.wav \
+            13th-floor-chatterbox-v4-mastered.wav
+          ffmpeg -y -i 13th-floor-chatterbox-v4-mix.wav \
             -af "loudnorm=I=-16:TP=-1.5:LRA=8" -ar 48000 -c:a pcm_s24le \
-            13th-floor-chatterbox-v3-mix-mastered.wav
+            13th-floor-chatterbox-v4-mix-mastered.wav
           ffmpeg -y -i 13th-floor-sfx-only.wav \
             -af "loudnorm=I=-22:TP=-1.5:LRA=10" -ar 48000 -c:a pcm_s24le \
             13th-floor-sfx-only-mastered.wav
-          ffmpeg -y -i 13th-floor-chatterbox-v3-mastered.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v3.mp3
-          ffmpeg -y -i 13th-floor-chatterbox-v3-mix-mastered.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v3-mix.mp3
+          ffmpeg -y -i 13th-floor-chatterbox-v4-mastered.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v4.mp3
+          ffmpeg -y -i 13th-floor-chatterbox-v4-mix-mastered.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v4-mix.mp3
           ffmpeg -y -i 13th-floor-sfx-only-mastered.wav -c:a libmp3lame -b:a 192k 13th-floor-sfx-only.mp3
 
       - name: Measure mastered loudness and verify encoded files
         run: |
-          ffmpeg -hide_banner -i 13th-floor-chatterbox-v3-mastered.wav -af ebur128=peak=true -f null - 2> voice-loudness.txt
-          ffmpeg -hide_banner -i 13th-floor-chatterbox-v3-mix-mastered.wav -af ebur128=peak=true -f null - 2> mix-loudness.txt
+          ffmpeg -hide_banner -i 13th-floor-chatterbox-v4-mastered.wav -af ebur128=peak=true -f null - 2> voice-loudness.txt
+          ffmpeg -hide_banner -i 13th-floor-chatterbox-v4-mix-mastered.wav -af ebur128=peak=true -f null - 2> mix-loudness.txt
           ffmpeg -hide_banner -i 13th-floor-sfx-only-mastered.wav -af ebur128=peak=true -f null - 2> sfx-loudness.txt
           grep -E "Integrated loudness|True peak|Loudness range" voice-loudness.txt
           grep -E "Integrated loudness|True peak|Loudness range" mix-loudness.txt
           grep -E "Integrated loudness|True peak|Loudness range" sfx-loudness.txt
-          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-chatterbox-v3.mp3 > voice-probe.json
-          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-chatterbox-v3-mix.mp3 > mix-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-chatterbox-v4.mp3 > voice-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-chatterbox-v4-mix.mp3 > mix-probe.json
           ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-sfx-only.mp3 > sfx-probe.json
 
       - name: Upload voice and soundscape audition
         uses: actions/upload-artifact@v4
         with:
-          name: 13th-floor-expressive-voice-soundscape-v3
+          name: 13th-floor-expressive-voice-soundscape-v4
           path: |
-            13th-floor-chatterbox-v3.wav
-            13th-floor-chatterbox-v3-mastered.wav
-            13th-floor-chatterbox-v3.mp3
-            13th-floor-chatterbox-v3-lines.json
-            13th-floor-chatterbox-v3-report.json
-            13th-floor-chatterbox-v3-mix.wav
-            13th-floor-chatterbox-v3-mix-mastered.wav
-            13th-floor-chatterbox-v3-mix.mp3
+            13th-floor-chatterbox-v4.wav
+            13th-floor-chatterbox-v4-mastered.wav
+            13th-floor-chatterbox-v4.mp3
+            13th-floor-chatterbox-v4-lines.json
+            13th-floor-chatterbox-v4-report.json
+            13th-floor-chatterbox-v4-mix.wav
+            13th-floor-chatterbox-v4-mix-mastered.wav
+            13th-floor-chatterbox-v4-mix.mp3
             13th-floor-sfx-only.wav
             13th-floor-sfx-only-mastered.wav
             13th-floor-sfx-only.mp3
