@@ -2,13 +2,12 @@
 // with an impossible apartment doorway that reveals the same elevator and the resident's double.
 import React,{useEffect,useMemo,useState} from 'react';
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {cancelRender,continueRender,delayRender,staticFile} from 'remotion';
+import {cancelRender,continueRender,delayRender} from 'remotion';
 import type {Tod} from '../../engine/look/look';
 import type {Stage} from './stage';
 import {SHOT_REAL} from './timeline';
 
-export const AUDIO:{voice:string|null;bed:string|null}={voice:'06_13th_floor/voice.ogg',bed:null};
+export const AUDIO:{voice:string|null;bed:string|null}={voice:'06_13th_floor/audio_master.mp3',bed:null};
 type V3=[number,number,number];
 const MODEL_NAMES=['security_camera_02','fire_alarm','ornate_mirror_01','modern_ceiling_lamp_01','hanging_industrial_lamp','potted_plant_04','korean_fire_extinguisher_01','painted_wooden_nightstand'] as const;
 const TEX_NAMES=['beige_wall_001','concrete_wall_008','wood_floor','dirty_carpet','blue_metal_plate'] as const;
@@ -26,14 +25,58 @@ const toonize=(root:THREE.Object3D)=>{
   mesh.castShadow=true;mesh.receiveShadow=true;
  });
 };
+const mat=(color:string,emissive?:string)=>new THREE.MeshToonMaterial({color,emissive:emissive??'#000000',emissiveIntensity:emissive?0.65:0});
+const box=(g:THREE.Group,size:V3,pos:V3,color:string,rot:V3=[0,0,0])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),mat(color));m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+const cyl=(g:THREE.Group,rt:number,rb:number,h:number,pos:V3,color:string,rot:V3=[0,0,0])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),mat(color));m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+const sphere=(g:THREE.Group,size:V3,pos:V3,color:string)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat(color));m.scale.set(...size);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+const makeModel=(n:ModelName):THREE.Object3D=>{
+ const g=new THREE.Group();
+ if(n==='security_camera_02'){
+  box(g,[0.48,0.24,0.34],[0,0,0],'#343b48');cyl(g,0.14,0.14,0.15,[0,-0.18,0.02],'#596474');
+  sphere(g,[0.13,0.13,0.035],[0,0,-0.19],'#111827');sphere(g,[0.055,0.055,0.025],[0,0,-0.225],'#72a8c9');
+ }else if(n==='fire_alarm'){
+  box(g,[0.42,0.36,0.18],[0,0,0],'#9c332e');box(g,[0.3,0.12,0.025],[0,-0.08,0.105],'#d7c6ae');
+  sphere(g,[0.09,0.09,0.04],[0,0.08,0.12],'#ff614c');
+ }else if(n==='ornate_mirror_01'){
+  box(g,[0.94,1.5,0.12],[0,0,0],'#795a49');box(g,[0.79,1.34,0.035],[0,0,0.075],'#17202a');
+  for(const x of [-0.47,0.47])box(g,[0.075,1.55,0.16],[x,0,0],'#c6a477');
+  for(const y of [-0.75,0.75])box(g,[0.98,0.075,0.16],[0,y,0],'#c6a477');
+  box(g,[0.04,1.22,0.012],[0,0,0.099],'#3d4854');
+ }else if(n==='modern_ceiling_lamp_01'){
+  cyl(g,0.13,0.13,0.46,[0,0,0],'#454d59');cyl(g,0.58,0.48,0.12,[0,-0.24,0],'#b7a88e');
+  cyl(g,0.47,0.47,0.025,[0,-0.31,0],'#ffe5b4');sphere(g,[0.3,0.08,0.3],[0,-0.34,0],'#ffdda0');
+ }else if(n==='hanging_industrial_lamp'){
+  cyl(g,0.035,0.035,0.72,[0,0.25,0],'#343a44');cyl(g,0.14,0.14,0.06,[0,-0.11,0],'#4e535a');
+  const shade=new THREE.Mesh(new THREE.ConeGeometry(0.52,0.38,24,1,true),mat('#343944'));shade.position.set(0,-0.32,0);shade.rotation.x=Math.PI;g.add(shade);
+  cyl(g,0.35,0.35,0.035,[0,-0.48,0],'#ffdca6','#ffbd72');
+ }else if(n==='potted_plant_04'){
+  cyl(g,0.34,0.24,0.54,[0,0.27,0],'#745247');cyl(g,0.25,0.25,0.035,[0,0.55,0],'#282d2b');
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7, x=Math.cos(a)*0.22,z=Math.sin(a)*0.22;
+   const leaf=sphere(g,[0.12,0.43,0.08],[x,0.92+(i%3)*0.07,z],'#405c49');leaf.rotation.z=Math.cos(a)*0.55;leaf.rotation.x=Math.sin(a)*0.35;}
+  sphere(g,[0.13,0.42,0.13],[0,1.12,0],'#526e51');
+ }else if(n==='korean_fire_extinguisher_01'){
+  cyl(g,0.23,0.25,0.95,[0,0.51,0],'#a8322d');cyl(g,0.085,0.085,0.16,[0,1.08,0],'#444b55');
+  box(g,[0.2,0.07,0.08],[0,1.2,0],'#242b33');cyl(g,0.035,0.035,0.28,[0.13,1.28,0],'#232a33');
+  const hose=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.025,8,24,Math.PI*1.35),mat('#252c36'));hose.position.set(-0.2,0.91,0);hose.rotation.set(Math.PI/2,0,0);g.add(hose);
+ }else if(n==='painted_wooden_nightstand'){
+  box(g,[0.82,0.68,0.62],[0,0.57,0],'#695248');box(g,[0.9,0.08,0.68],[0,0.95,0],'#9a795f');
+  for(const y of [0.68,0.38]){box(g,[0.72,0.22,0.035],[0,y,0.325],'#a17e64');sphere(g,[0.035,0.035,0.025],[0,y,0.36],'#d2b17a');}
+  for(const x of [-0.32,0.32])for(const z of [-0.23,0.23])box(g,[0.08,0.28,0.08],[x,0.14,z],'#483b37');
+ }
+ return g;
+};
+const makeTexture=(n:TexName)=>{
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;
+ const base:Record<TexName,string>={beige_wall_001:'#a59c91',concrete_wall_008:'#565b64',wood_floor:'#51413a',dirty_carpet:'#4e4951',blue_metal_plate:'#394957'};
+ x.fillStyle=base[n];x.fillRect(0,0,256,256);
+ for(let i=0;i<1800;i++){const px=(i*97)%256,py=(i*57+Math.floor(i/7)*13)%256;x.fillStyle=i%3===0?'rgba(235,225,210,.055)':'rgba(0,0,0,.065)';x.fillRect(px,py,i%5===0?3:1,i%4===0?2:1);}
+ if(n==='wood_floor'){x.strokeStyle='rgba(20,13,12,.34)';x.lineWidth=3;for(let y=0;y<256;y+=64){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();}for(let xx=0;xx<256;xx+=85){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,256);x.stroke();}}
+ if(n==='dirty_carpet'){x.strokeStyle='rgba(190,180,170,.06)';for(let y=0;y<256;y+=9){x.beginPath();x.moveTo(0,y);x.lineTo(256,y+5);x.stroke();}}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
+};
 const loadAssets=async():Promise<Assets>=>{
- const gl=new GLTFLoader(),tl=new THREE.TextureLoader();
- const models=Object.fromEntries(await Promise.all(MODEL_NAMES.map(async n=>{
-  const g=await gl.loadAsync(staticFile('polyhaven/models/'+n+'/'+n+'.gltf')); toonize(g.scene); return [n,g.scene];
- }))) as Record<ModelName,THREE.Object3D>;
- const tex=Object.fromEntries(await Promise.all(TEX_NAMES.map(async n=>{
-  const t=await tl.loadAsync(staticFile('polyhaven/tex/'+n+'_diff.jpg'));t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return [n,t];
- }))) as Record<TexName,THREE.Texture>;
+ const models=Object.fromEntries(MODEL_NAMES.map(n=>[n,makeModel(n)])) as Record<ModelName,THREE.Object3D>;
+ const tex=Object.fromEntries(TEX_NAMES.map(n=>[n,makeTexture(n)])) as Record<TexName,THREE.Texture>;
  return {models,tex};
 };
 let cached:Assets|null=null,loading:Promise<Assets>|null=null;
@@ -81,14 +124,14 @@ const WallDoor = ({x,z,side,open=false}: {x:number;z:number;side:1|-1;open?:bool
   <mesh position={[side*0.1,0.98,open?0.55:0.58]}><sphereGeometry args={[0.055,12,8]}/><meshToonMaterial color="#d7ba83"/></mesh>
  </group>;
 };
-const MainPanel = ({lit13,ground}: {lit13:boolean;ground:boolean})=>{
+const MainPanel = ({lit13,ground,lit12}: {lit13:boolean;ground:boolean;lit12:boolean})=>{
  const numbers=Array.from({length:12},(_,i)=>i+1);
  return <group position={[1.82,1.4,-0.45]} rotation={[0,-Math.PI/2,0]}>
   <mesh><boxGeometry args={[0.9,1.8,0.12]}/><meshToonMaterial color="#343944"/></mesh>
   {numbers.map(n=>{
    const col=(n-1)%3,row=Math.floor((n-1)/3);
    return <React.Fragment key={n}>
-    <Button p={[-0.28+col*0.28,0.49-row*0.27,0.09]} label={String(n)} lit={n===12}/>
+    <Button p={[-0.28+col*0.28,0.49-row*0.27,0.09]} label={String(n)} lit={n===12&&lit12}/>
    </React.Fragment>;
   })}
   <Button p={[0, -0.55,0.09]} label="13" lit={lit13} pressed={lit13}/>
@@ -104,10 +147,11 @@ const LabelScreen = ({text,p,ry=0}: {text:string;p:V3;ry?:number})=>{
  },[text]);
  return <mesh position={p} rotation={[0,ry,0]}><planeGeometry args={[0.7,0.34]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>;
 };
-const Floor = ({d}: {d:Assets|null})=>{
+const Floor = ({d,f}: {d:Assets|null;f:number})=>{
  const carpet=useMemo(()=>new THREE.MeshToonMaterial({color:'#b8ad9e',map:d?.tex.dirty_carpet??null}),[d]);
  const metal=useMemo(()=>new THREE.MeshToonMaterial({color:'#8995a6',map:d?.tex.blue_metal_plate??null}),[d]);
  const wood=useMemo(()=>new THREE.MeshToonMaterial({color:'#75665c',map:d?.tex.wood_floor??null}),[d]);
+ const doorK=clamp((f/30-SHOT_REAL.doors1)/1.35); const doorOpen=doorK*doorK*(3-2*doorK);
  return <>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.04,-12]} receiveShadow><planeGeometry args={[5.1,27]}/><primitive object={carpet} attach="material"/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.005,0]} receiveShadow><planeGeometry args={[4.1,4.8]}/><primitive object={wood} attach="material"/></mesh>
@@ -117,9 +161,10 @@ const Floor = ({d}: {d:Assets|null})=>{
   <mesh position={[2.02,1.55,-10]}><boxGeometry args={[0.12,3.1,25]}/><meshToonMaterial color="#242a36"/></mesh>
   <mesh position={[-1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#26303d"/></mesh>
   <mesh position={[1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#27303c"/></mesh>
-  <mesh position={[-1.05,1.33,-2.23]}><boxGeometry args={[0.48,2.52,0.14]}/><meshToonMaterial color="#536171"/></mesh>
-  <mesh position={[1.05,1.33,-2.23]}><boxGeometry args={[0.48,2.52,0.14]}/><meshToonMaterial color="#536171"/></mesh>
-  <mesh position={[0,1.28,-2.33]}><boxGeometry args={[3.1,2.65,0.1]}/><meshToonMaterial color="#171b28"/></mesh>
+  <mesh position={[-0.98-doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#536171"/></mesh>
+  <mesh position={[0.98+doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#536171"/></mesh>
+  <mesh position={[0,2.68,-2.23]}><boxGeometry args={[4.05,0.12,0.2]}/><meshToonMaterial color="#8d98a7"/></mesh>
+  <mesh position={[0,1.33,-2.30]}><boxGeometry args={[0.035,2.55,0.04]}/><meshToonMaterial color={doorOpen<0.08?'#f1d18b':'#202633'} emissive={doorOpen<0.08?'#c38c49':'#000000'} emissiveIntensity={0.45}/></mesh>
  </>;
 };
 const DoorsAndPlaques:React.FC=()=>{
@@ -148,10 +193,10 @@ const ElevatorLights = ({f}: {f:number})=>{
  </>;
 };
 export const SetBefore:React.FC<P>=({d,f})=><>
- <Floor d={d}/>
+ <Floor d={d} f={f}/>
  <DoorsAndPlaques/>
  <ElevatorLights f={f}/>
- <MainPanel lit13={f/30>=SHOT_REAL.button13} ground={f/30>=SHOT_REAL.escape}/>
+ <MainPanel lit12={f/30>=SHOT_REAL.press12} lit13={f/30>=SHOT_REAL.button13} ground={f/30>=SHOT_REAL.escape}/>
  <LabelScreen text="12" p={[0,2.58,-2.17]}/>
 </>;
 export const SetAfter:React.FC<P>=({d,f})=>{
@@ -166,7 +211,7 @@ export const SetAfter:React.FC<P>=({d,f})=>{
   <Model d={d} n="potted_plant_04" p={[2.05,0,-18.4]} s={0.7}/>
   <Model d={d} n="korean_fire_extinguisher_01" p={[2.19,0.12,-5.2]} s={0.55} r={[0,-Math.PI/2,0]}/>
   <Model d={d} n="painted_wooden_nightstand" p={[-1.5,0,-18.1]} s={0.55}/>
-  <MainPanel lit13={lit} ground={rt>=SHOT_REAL.escape}/>
+  <MainPanel lit12={rt>=SHOT_REAL.press12} lit13={lit} ground={rt>=SHOT_REAL.escape}/>
   <group position={[0.72,1.2,-12.35]} rotation={[0,-0.16,0]}>
    <mesh><boxGeometry args={[0.27,0.48,0.035]}/><meshToonMaterial color="#11151e"/></mesh>
    <mesh position={[0,0,0.021]}><planeGeometry args={[0.23,0.42]}/><meshBasicMaterial color="#86b6ee" /></mesh>
@@ -176,7 +221,7 @@ export const SetAfter:React.FC<P>=({d,f})=>{
    <mesh position={[1.8,1.45,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#3d4653"/></mesh>
    <mesh position={[-1.82,1.4,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#3d4653"/></mesh>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.025,-0.1]}><planeGeometry args={[3.8,4.2]}/><meshToonMaterial color="#655d58"/></mesh>
-   <MainPanel lit13={doubleTime} ground={false}/>
+   <MainPanel lit12={true} lit13={doubleTime} ground={false}/>
   </group>
   {doubleTime&&<pointLight position={[-7.0,1.0,-18.85]} intensity={2.4} distance={1.5} color="#ffad58"/>}
  </>;
