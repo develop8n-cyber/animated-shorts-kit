@@ -28,6 +28,10 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Validate audio generator syntax
+        run: |
+          python -m py_compile tools/13th_floor_chatterbox.py tools/13th_floor_soundscape.py
+
       - name: Set shared model cache paths
         run: |
           echo "FACELESS_HOME=$RUNNER_TEMP/faceless-shorts" >> "$GITHUB_ENV"
