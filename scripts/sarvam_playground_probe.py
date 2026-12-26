@@ -15,8 +15,11 @@ You see, जैसे roots ज़मीन को पकड़ती हैं,
 यानी desert की इस दीवार का secret उसकी मोटी दीवारों में नहीं… उनके बीच छिपी टहनियों में था।"""
 
 responses = []
+requests = []
 console_errors = []
 page_errors = []
+OUT = Path("probe-output")
+OUT.mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(accept_downloads=True)
@@ -25,22 +28,29 @@ with sync_playwright() as p:
     page.set_default_timeout(25000)
     page.on("pageerror", lambda e: page_errors.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+    page.on("request", lambda req: requests.append({
+        "url": req.url, "method": req.method, "resource_type": req.resource_type,
+        "post_data": (req.post_data or "")[:2000]
+    }) if req.resource_type in ("fetch", "xhr") else None)
     def on_response(resp):
         try:
+            req = resp.request
             ct = resp.headers.get("content-type", "")
             url = resp.url
-            if "audio" in ct.lower() or "speech" in url.lower() or "tts" in url.lower():
-                item = {"url": url, "status": resp.status, "content_type": ct}
+            item = {"url": url, "status": resp.status, "content_type": ct,
+                    "resource_type": req.resource_type}
+            if req.resource_type in ("fetch", "xhr") or "audio" in ct.lower():
                 try:
                     body = resp.body()
-                    if body:
-                        name = "sarvam-response-%02d.bin" % len(responses)
-                        Path(name).write_bytes(body)
-                        item["saved_as"] = name
+                    if body and len(body) <= 8_000_000:
+                        name = "response-%02d.bin" % len(responses)
+                        (OUT / name).write_bytes(body)
+                        item["saved_as"] = str(OUT / name)
                         item["bytes"] = len(body)
+                        item["body_preview"] = body[:500].decode("utf-8", errors="replace") if ("json" in ct or "text" in ct) else ""
                 except Exception as e:
                     item["body_error"] = str(e)
-                responses.append(item)
+            responses.append(item)
         except Exception as e:
             responses.append({"response_error": str(e)})
     page.on("response", on_response)
@@ -49,6 +59,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(8000)
     textarea = page.locator("textarea").first
     textarea.fill(TEXT)
+    input_value_after_fill = textarea.input_value()
+    (OUT / "before-click.png").write_bytes(page.screenshot(full_page=False))
 
     # Do not click the small voice-sample previews. The large black play button in the text panel generates speech.
     page.wait_for_timeout(750)
@@ -74,6 +86,8 @@ with sync_playwright() as p:
     if not blank:
         raise RuntimeError("Could not locate the TTS generate/play control. Visible buttons: " + json.dumps(controls, ensure_ascii=False))
     generate_button = blank[0]
+    generate_button_html = generate_button.evaluate("(e) => e.outerHTML")
+    generate_button_box = generate_button.bounding_box()
     generate_button.click()
     try:
         page.wait_for_function(
@@ -99,23 +113,27 @@ with sync_playwright() as p:
               return btoa(s);
             }""")
             raw = base64.b64decode(b64)
-            Path("sarvam-playground-audio.bin").write_bytes(raw)
-            audios[-1]["saved_as"] = "sarvam-playground-audio.bin"
+            (OUT / "sarvam-playground-audio.bin").write_bytes(raw)
+            audios[-1]["saved_as"] = str(OUT / "sarvam-playground-audio.bin")
             audios[-1]["bytes"] = len(raw)
 
     result = {
         "http_status": response.status if response else None,
         "title": page.title(),
         "text_chars": len(TEXT),
-        "voice_selected": "Manan",
+        "textarea_value_after_fill": input_value_after_fill,
+        "textarea_value_length": len(input_value_after_fill),
         "visible_buttons": controls,
+        "generate_button_html": generate_button_html,
+        "generate_button_box": generate_button_box,
         "audio_elements": audios,
+        "request_log": requests,
         "captured_responses": responses,
         "page_errors": page_errors,
         "console_errors": console_errors[-30:],
         "body_tail": page.locator("body").inner_text()[-2500:],
     }
-    Path("sarvam-generation-result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    page.screenshot(path="sarvam-generation-card.png", full_page=False)
+    (OUT / "sarvam-generation-result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    page.screenshot(path=str(OUT / "after-click.png"), full_page=False)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     browser.close()
