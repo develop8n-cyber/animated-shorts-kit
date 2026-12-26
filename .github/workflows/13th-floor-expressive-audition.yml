@@ -45,6 +45,7 @@ jobs:
           cp src/videos/06_13th_floor/script.json "$RUNNER_TEMP/voice-reference/script.json"
           "$RUNNER_TEMP/kokoro-env/bin/python" tools/voice.py "$RUNNER_TEMP/voice-reference"
           cp "$RUNNER_TEMP/voice-reference/data/narration.wav" out-kokoro-reference.wav
+          cp "$RUNNER_TEMP/voice-reference/data/lines.json" out-kokoro-reference-lines.json
 
       - name: Install CPU-only Chatterbox in its own environment
         run: |
@@ -60,39 +61,40 @@ jobs:
           "$RUNNER_TEMP/chatterbox-env/bin/python" tools/13th_floor_chatterbox.py \
             --script src/videos/06_13th_floor/script.json \
             --reference out-kokoro-reference.wav \
-            --output 13th-floor-chatterbox-v2.wav \
-            --timings 13th-floor-chatterbox-v2-lines.json \
-            --report 13th-floor-chatterbox-v2-report.json
+            --reference-lines out-kokoro-reference-lines.json \
+            --output 13th-floor-chatterbox-v3.wav \
+            --timings 13th-floor-chatterbox-v3-lines.json \
+            --report 13th-floor-chatterbox-v3-report.json
 
       - name: Generate original horror ambience and sound effects
         run: |
           "$RUNNER_TEMP/chatterbox-env/bin/python" tools/13th_floor_soundscape.py \
-            --voice 13th-floor-chatterbox-v2.wav \
-            --timings 13th-floor-chatterbox-v2-lines.json \
-            --mix 13th-floor-chatterbox-v2-mix.wav \
+            --voice 13th-floor-chatterbox-v3.wav \
+            --timings 13th-floor-chatterbox-v3-lines.json \
+            --mix 13th-floor-chatterbox-v3-mix.wav \
             --sfx 13th-floor-sfx-only.wav \
             --report 13th-floor-sound-design-report.json
 
       - name: Encode audition files and measure loudness
         run: |
-          ffmpeg -y -i 13th-floor-chatterbox-v2.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v2.mp3
-          ffmpeg -y -i 13th-floor-chatterbox-v2-mix.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v2-mix.mp3
+          ffmpeg -y -i 13th-floor-chatterbox-v3.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v3.mp3
+          ffmpeg -y -i 13th-floor-chatterbox-v3-mix.wav -c:a libmp3lame -b:a 192k 13th-floor-chatterbox-v2-mix.mp3
           ffmpeg -y -i 13th-floor-sfx-only.wav -c:a libmp3lame -b:a 192k 13th-floor-sfx-only.mp3
-          ffmpeg -hide_banner -i 13th-floor-chatterbox-v2.wav -af ebur128=peak=true -f null - 2> voice-loudness.txt
-          ffmpeg -hide_banner -i 13th-floor-chatterbox-v2-mix.wav -af ebur128=peak=true -f null - 2> mix-loudness.txt
-          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-chatterbox-v2.mp3 > voice-probe.json
+          ffmpeg -hide_banner -i 13th-floor-chatterbox-v3.wav -af ebur128=peak=true -f null - 2> voice-loudness.txt
+          ffmpeg -hide_banner -i 13th-floor-chatterbox-v3-mix.wav -af ebur128=peak=true -f null - 2> mix-loudness.txt
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-chatterbox-v3.mp3 > voice-probe.json
           ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json 13th-floor-chatterbox-v2-mix.mp3 > mix-probe.json
 
       - name: Upload voice and soundscape audition
         uses: actions/upload-artifact@v4
         with:
-          name: 13th-floor-expressive-voice-soundscape-v2
+          name: 13th-floor-expressive-voice-soundscape-v3
           path: |
-            13th-floor-chatterbox-v2.wav
-            13th-floor-chatterbox-v2.mp3
-            13th-floor-chatterbox-v2-lines.json
-            13th-floor-chatterbox-v2-report.json
-            13th-floor-chatterbox-v2-mix.wav
+            13th-floor-chatterbox-v3.wav
+            13th-floor-chatterbox-v3.mp3
+            13th-floor-chatterbox-v3-lines.json
+            13th-floor-chatterbox-v3-report.json
+            13th-floor-chatterbox-v3-mix.wav
             13th-floor-chatterbox-v2-mix.mp3
             13th-floor-sfx-only.wav
             13th-floor-sfx-only.mp3
