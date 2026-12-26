@@ -52,7 +52,7 @@ export function stage(f:number):Stage {
     case 'double':
       P.push({who:'teen',p:[0,0,-9.1],...seq(lf,[[0,'idle','shock'],[46,'lookSide','shock'],[100,'slump','worried']]),gaze:[0,1.2,-19.4],sweat:true});
       // The double is the exact same rig, identity, proportions and costume. Its pointing action lands on the 13 button.
-      P.push({who:'teen',p:[-5.0,0,-19.3],...seq(lf,[[0,'idle','neutral'],[34,'point','neutral'],[65,'point','smirk']]),gaze:[-7.22,0.9,-18.85]});
+      P.push({who:'teen',p:[-5.0,0,-20.1],...seq(lf,[[0,'idle','neutral'],[34,'point','neutral'],[65,'point','smirk']]),gaze:[-7.22,0.9,-18.85]});
       break;
     default:
       P.push({who:'teen',p:[0,0,0.5],act:'idle',expr:'neutral',gaze:'cam'});
