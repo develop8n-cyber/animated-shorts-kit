@@ -59,19 +59,59 @@ jobs:
             src/videos/06_13th_floor/timeline.ts
           npx tsc --project src/videos/06_13th_floor/tsconfig.json --noEmit
 
-      - name: Render representative full-resolution frames from every story beat
+      - name: Prepare beat-accurate QA frames from the approved audio timeline
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, math, re
+          from pathlib import Path
+          timeline = Path("src/videos/06_13th_floor/timeline.ts").read_text(encoding="utf-8")
+          match = re.search(r"export const SHOT_REAL: Record<string,number> = (\\{.*?\\});", timeline)
+          if not match:
+              raise SystemExit("Could not find generated SHOT_REAL timings")
+          shots = json.loads(match.group(1))
+          required = ["hook", "entry", "press12", "button13", "doors1", "hallway",
+                      "open", "voice", "security", "escape", "loop", "turn", "double"]
+          missing = [name for name in required if name not in shots]
+          if missing:
+              raise SystemExit(f"Missing story beat timings: {missing}")
+          lines = json.loads(Path("/tmp/13th-floor-audio/extracted/13th-floor-chatterbox-v4-lines.json").read_text(encoding="utf-8"))
+          duration = float(lines["duration"])
+          named = {name: float(shots[name]) for name in required}
+          named.update({
+              "corridor-plaque": float(shots["hallway"]) + 2.0,
+              "door-creep": float(shots["open"]) + 1.5,
+              "voice-in-door": float(shots["voice"]) + 1.5,
+              "phone-screen": float(shots["security"]),
+              "ground-button": float(shots["escape"]) + 2.2,
+              "behind-you-door": float(shots["turn"]) + 1.5,
+              "double-button": float(shots["double"]) + 1.8,
+              "double-reveal-wide": float(shots["double"]) + 3.1,
+              "ending": duration - 0.25,
+          })
+          pairs = sorted((max(0, min(math.ceil(duration * 30) - 1, round(t * 30))), name)
+                         for name, t in named.items())
+          # Keep one frame per unique time, while preserving every named label in the manifest.
+          frames = sorted({f for f, _ in pairs})
+          Path("out/qa/frame-list.txt").write_text("".join(f"{f}\\n" for f in frames), encoding="utf-8")
+          Path("out/qa/frame-map.txt").write_text(
+              "".join(f"{name}: {t:.3f}s -> frame {f}\\n" for name, t in named.items()
+                      for f in [max(0, min(math.ceil(duration * 30) - 1, round(t * 30)))]),
+              encoding="utf-8")
+          print(f"QA_FRAME_LIST_OK count={len(frames)} duration={duration:.3f}s frames={frames}")
+          PY
+
+      - name: Render representative frames across the real story beats and inserts
         env:
           VIDEO: 06_13th_floor
           REMOTION_LOOK: full
         run: |
           set -euo pipefail
-          frames=(0 165 300 390 570 690 870 960 1050 1200 1320 1410 1500 1620 1800 2350)
-          : > out/qa/frame-map.txt
+          mapfile -t frames < out/qa/frame-list.txt
           for f in "${frames[@]}"; do
-            echo "Rendering representative frame ${f}/2395"
+            echo "Rendering representative frame ${f}"
             npx remotion still src/index.ts Preview "out/qa/frame-${f}.png" \
               --frame="${f}" --gl=swangle --timeout=300000
-            echo "${f} -> frame-${f}.png" >> out/qa/frame-map.txt
           done
 
       - name: Build a contact sheet for visual inspection
@@ -79,14 +119,20 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
+          import math
+          expected = [int(x) for x in Path("out/qa/frame-list.txt").read_text().splitlines()]
           frames = sorted(Path("out/qa").glob("frame-*.png"), key=lambda p: int(p.stem.split("-")[1]))
-          assert len(frames) == 16, f"Expected 16 QA frames, got {len(frames)}"
+          actual = [int(p.stem.split("-")[1]) for p in frames]
+          assert actual == expected, f"QA frame mismatch: expected {expected}, got {actual}"
+          rows = math.ceil(len(frames) / 4)
           Path("out/qa/frames.txt").write_text(
-              "".join(f"file '{p.resolve()}'\n" for p in frames), encoding="utf-8"
+              "".join(f"file '{p.resolve()}'\\n" for p in frames), encoding="utf-8"
           )
+          Path("out/qa/contact-sheet-layout.txt").write_text(f"4x{rows} ({len(frames)} frames)\\n")
           PY
+          rows="$(cut -d'x' -f2 out/qa/contact-sheet-layout.txt | cut -d' ' -f1)"
           ffmpeg -y -f concat -safe 0 -i out/qa/frames.txt \
-            -vf "scale=270:480:flags=lanczos,tile=4x4" \
+            -vf "scale=270:480:flags=lanczos,tile=4x${rows}" \
             -frames:v 1 -q:v 3 out/qa/contact-sheet.jpg
           test -s out/qa/contact-sheet.jpg
 
