@@ -15,7 +15,7 @@ voice_parts = []
 for line in script["lines"]:
     target = os.path.join(PUBLIC, "line-%02d.wav" % line["id"])
     delivery = line["delivery"]
-    speed = int(round(172 * delivery["pace"]))
+    speed = int(round(200 * delivery["pace"]))
     pitch = int(delivery["pitch"])
     subprocess.run([
         "espeak-ng", "-v", "hi", "-s", str(speed), "-p", str(pitch),
