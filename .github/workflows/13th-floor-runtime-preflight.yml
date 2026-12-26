@@ -1,0 +1,137 @@
+name: 13th Floor — GitHub Actions runtime preflight
+
+on:
+  push:
+    branches:
+      - 13th-floor-v1
+    paths:
+      - ".github/workflows/13th-floor-runtime-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 13th-floor-runtime-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime-check:
+    name: Install React/Remotion and launch Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out 13th Floor branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify React, Remotion and Three.js dependency versions
+        run: |
+          npm ls --depth=0 react react-dom remotion @remotion/cli @remotion/three @react-three/fiber three
+          node <<'NODE'
+          const lock = require('./package-lock.json');
+          const required = [
+            'node_modules/react',
+            'node_modules/react-dom',
+            'node_modules/remotion',
+            'node_modules/@remotion/cli',
+            'node_modules/@remotion/three',
+            'node_modules/@react-three/fiber',
+            'node_modules/three'
+          ];
+          for (const key of required) {
+            const entry = lock.packages[key];
+            if (!entry?.version) throw new Error(`Missing locked package/version: ${key}`);
+            console.log(`${key}: ${entry.version}`);
+          }
+          const react = lock.packages['node_modules/react'].version;
+          const reactDom = lock.packages['node_modules/react-dom'].version;
+          if (react !== reactDom) throw new Error(`React and React DOM versions differ: ${react} vs ${reactDom}`);
+          const remotion = lock.packages['node_modules/remotion'].version;
+          const cli = lock.packages['node_modules/@remotion/cli'].version;
+          const three = lock.packages['node_modules/@remotion/three'].version;
+          if (remotion !== cli || remotion !== three) {
+            throw new Error(`Remotion packages are not aligned: remotion=${remotion}, cli=${cli}, @remotion/three=${three}`);
+          }
+          console.log('Dependency lock verification passed.');
+          NODE
+
+      - name: Install or verify Remotion Chromium
+        run: npx remotion browser ensure
+
+      - name: Create an isolated two-frame runtime smoke composition
+        run: |
+          mkdir -p out
+          cat > out/remotion-runtime-smoke.tsx <<'EOF'
+          import React from 'react';
+          import {AbsoluteFill, Composition, registerRoot} from 'remotion';
+
+          const RuntimeSmoke: React.FC = () => (
+            <AbsoluteFill
+              style={{
+                backgroundColor: '#151a2c',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 18,
+                fontFamily: 'Arial, sans-serif',
+              }}
+            >
+              React + Remotion + Chromium OK
+            </AbsoluteFill>
+          );
+
+          const Root: React.FC = () => (
+            <Composition
+              id="RuntimeSmoke"
+              component={RuntimeSmoke}
+              durationInFrames={2}
+              fps={1}
+              width={160}
+              height={90}
+            />
+          );
+
+          registerRoot(Root);
+          EOF
+
+      - name: Compile the isolated Remotion composition
+        run: npx remotion compositions out/remotion-runtime-smoke.tsx --gl=swangle
+
+      - name: Render two frames to prove Chromium launches
+        run: >
+          npx remotion render out/remotion-runtime-smoke.tsx RuntimeSmoke
+          out/remotion-runtime-smoke.mp4
+          --codec=h264
+          --pixel-format=yuv420p
+          --frames=0-1
+          --concurrency=1
+          --gl=swangle
+          --timeout=180000
+
+      - name: Verify the smoke-test MP4
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json out/remotion-runtime-smoke.mp4 | tee out/remotion-runtime-smoke-ffprobe.json
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 out/remotion-runtime-smoke.mp4)" = "h264"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/remotion-runtime-smoke.mp4)" = "160"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/remotion-runtime-smoke.mp4)" = "90"
+          test "$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 out/remotion-runtime-smoke.mp4)" = "2"
+          echo "PASS: npm dependencies installed, Remotion composition compiled, Chromium rendered two frames."
+
+      - name: Upload runtime verification artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 13th-floor-runtime-preflight-smoke-test
+          path: |
+            out/remotion-runtime-smoke.mp4
+            out/remotion-runtime-smoke-ffprobe.json
+          retention-days: 7
