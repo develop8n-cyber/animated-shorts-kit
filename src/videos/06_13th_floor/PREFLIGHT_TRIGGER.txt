@@ -1,1 +1,1 @@
-Run 13th Floor voice audition and Poly Haven size preflight v2. No asset downloads.
+Run approved Poly Haven asset downloads and refresh the voice audition v2. Only the approved 13 assets; do not render video.
