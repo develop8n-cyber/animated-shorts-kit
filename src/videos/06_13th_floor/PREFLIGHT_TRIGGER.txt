@@ -1,1 +1,1 @@
-Generate narration audition and check Poly Haven sizes only. No assets downloaded.
+Run 13th Floor voice audition and Poly Haven size preflight v2. No asset downloads.
