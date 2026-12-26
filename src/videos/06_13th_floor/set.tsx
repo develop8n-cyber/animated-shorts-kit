@@ -61,7 +61,7 @@ const Plaque:React.FC<{text:string;p:V3;ry:number}>={({text,p,ry})=>{
  },[text]);
  return <mesh position={p} rotation={[0,ry,0]}><planeGeometry args={[0.58,0.24]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>;
 };
-const ButtonGlyph:React.FC<{p:V3;label:string}>=({p,label})=>{
+const ButtonGlyph = ({p,label}: {p:V3;label:string})=>{
  const map=useMemo(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d')!;g.fillStyle='#111722';g.font='bold 84px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,64,68);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;},[label]);
  return <mesh position={p}><planeGeometry args={[0.10,0.10]}/><meshBasicMaterial map={map} transparent toneMapped={false}/></mesh>;
 };
