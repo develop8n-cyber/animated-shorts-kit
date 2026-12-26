@@ -118,6 +118,11 @@ jobs:
           --gl=swangle
           --timeout=180000
 
+      - name: Install FFmpeg for MP4 verification
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+
       - name: Verify the smoke-test MP4
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json out/remotion-runtime-smoke.mp4 | tee out/remotion-runtime-smoke-ffprobe.json
