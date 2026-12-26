@@ -1,0 +1,15 @@
+textures:
+  - beige_wall_001
+  - concrete_wall_008
+  - wood_floor
+  - dirty_carpet
+  - blue_metal_plate
+models:
+  - security_camera_02
+  - fire_alarm
+  - ornate_mirror_01
+  - potted_plant_04
+  - modern_ceiling_lamp_01
+  - hanging_industrial_lamp
+  - korean_fire_extinguisher_01
+  - painted_wooden_nightstand
