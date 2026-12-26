@@ -171,13 +171,13 @@ export const SetAfter:React.FC<P>=({d,f})=>{
    <mesh><boxGeometry args={[0.27,0.48,0.035]}/><meshToonMaterial color="#11151e"/></mesh>
    <mesh position={[0,0,0.021]}><planeGeometry args={[0.23,0.42]}/><meshBasicMaterial color="#86b6ee" /></mesh>
   </group>
-  <group position={[-0.1,0,-21.2]}>
+  <group position={[-5.4,0,-19.3]} rotation={[0,Math.PI,0]}>
    <mesh position={[0,1.55,0]}><boxGeometry args={[3.9,3.1,0.14]}/><meshToonMaterial color="#2b3443"/></mesh>
    <mesh position={[1.8,1.45,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#3d4653"/></mesh>
    <mesh position={[-1.82,1.4,-0.12]}><boxGeometry args={[0.12,1.8,0.7]}/><meshToonMaterial color="#3d4653"/></mesh>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.025,-0.1]}><planeGeometry args={[3.8,4.2]}/><meshToonMaterial color="#655d58"/></mesh>
    <MainPanel lit13={doubleTime} ground={false}/>
   </group>
-  {doubleTime&&<pointLight position={[-1.8,1.0,-20.55]} intensity={2.4} distance={1.5} color="#ffad58"/>}
+  {doubleTime&&<pointLight position={[-7.0,1.0,-18.85]} intensity={2.4} distance={1.5} color="#ffad58"/>}
  </>;
 };
