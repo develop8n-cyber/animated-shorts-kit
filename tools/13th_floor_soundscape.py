@@ -155,10 +155,12 @@ def phone_static(dur=1.1):
 
 def whoosh(dur=0.42):
     n = int(dur * SR)
-    t = np.linspace(0, 1, n, dtype=np.float32)
-    # Clamp the final floating-point epsilon below zero before the fractional power.
-    envelope = np.maximum(0.0, np.sin(np.pi * t)) ** 1.5
-    audio = filtered_noise(dur, 180, 2400) * envelope
+    t = np.linspace(0.0, 1.0, n, dtype=np.float64)
+    # The sine can be a tiny negative number at the final float32 sample.
+    # Clamp before the fractional power so the envelope never creates NaN.
+    curve = np.clip(np.sin(np.pi * t), 0.0, 1.0)
+    shape = np.power(curve, 1.5).astype(np.float32)
+    audio = filtered_noise(dur, 180, 2400) * shape
     return require_finite("transition whoosh", audio.astype(np.float32))
 
 
