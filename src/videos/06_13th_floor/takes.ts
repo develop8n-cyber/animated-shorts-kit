@@ -2,7 +2,7 @@
 import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
 import {SHOT_REAL as R} from './timeline';
 export const PROPS:Props={
-  floorIndicator:[[0,2.5,-2.12],[0.48,0.28,0.14]],
+  floorIndicator:[[0,2.5,-2.06],[0.48,0.28,0.14]],
   elevatorDoors:[[0,1.35,-2.24],[1.75,1.45,0.18]],
   buttonPanel:[[1.78,1.35,-0.45],[0.28,0.92,0.18]],
   button13:[[1.78,0.78,-0.45],[0.16,0.16,0.12]],

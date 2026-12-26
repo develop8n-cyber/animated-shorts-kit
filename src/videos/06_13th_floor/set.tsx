@@ -157,8 +157,10 @@ const Floor = ({d,f}: {d:Assets|null;f:number})=>{
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.005,0]} receiveShadow><planeGeometry args={[4.1,4.8]}/><primitive object={wood} attach="material"/></mesh>
   <mesh position={[0,3.2,-12]}><boxGeometry args={[5.15,0.1,27]}/><meshToonMaterial color="#514a43"/></mesh>
   <mesh position={[0,1.55,2.28]}><boxGeometry args={[4.2,3.1,0.13]}/><primitive object={metal} attach="material"/></mesh>
-  <mesh position={[-2.5,1.55,-10]}><boxGeometry args={[0.12,3.1,25]}/><meshToonMaterial color="#70665b"/></mesh>
-  <mesh position={[2.5,1.55,-10]}><boxGeometry args={[0.12,3.1,25]}/><meshToonMaterial color="#756c61"/></mesh>
+  <mesh position={[-2.5,1.55,-10.5]}><boxGeometry args={[0.12,3.1,16]}/><meshToonMaterial color="#70665b"/></mesh>
+  <mesh position={[-2.5,1.55,-21]}><boxGeometry args={[0.12,3.1,2]}/><meshToonMaterial color="#70665b"/></mesh>
+  <mesh position={[2.5,1.55,-4.625]}><boxGeometry args={[0.12,3.1,4.25]}/><meshToonMaterial color="#756c61"/></mesh>
+  <mesh position={[2.5,1.55,-15.125]}><boxGeometry args={[0.12,3.1,13.75]}/><meshToonMaterial color="#756c61"/></mesh>
   <mesh position={[-1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#5e6865"/></mesh>
   <mesh position={[1.95,1.56,0]}><boxGeometry args={[0.13,3.1,4.5]}/><meshToonMaterial color="#626b68"/></mesh>
   <mesh position={[-0.98-doorOpen*1.9,1.33,-2.23]}><boxGeometry args={[1.96,2.65,0.14]}/><meshToonMaterial color="#6d6256"/></mesh>
@@ -179,6 +181,9 @@ const DoorsAndPlaques:React.FC=()=>{
   <WallDoor x={-2.43} z={-19.3} side={-1} open/>
   <mesh position={[-2.18,1.22,-19.3]} rotation={[0,0.65,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
   <mesh position={[-2.5,1.27,-19.3]}><boxGeometry args={[0.22,2.55,1.55]}/><meshToonMaterial color="#997a57"/></mesh>
+  <WallDoor x={2.43} z={-7.5} side={1} open/>
+  <Plaque text="1204" p={[2.34,2.05,-7.5]} ry={-Math.PI/2}/>
+  <mesh position={[2.18,1.22,-7.5]} rotation={[0,-0.65,0]}><boxGeometry args={[0.12,2.35,1.3]}/><meshToonMaterial color="#4b3c39"/></mesh>
   <LabelScreen text="ELEVATOR" p={[-2.1,2.2,-19.25]} ry={Math.PI/2}/>
  </>;
 };
@@ -197,7 +202,7 @@ export const SetBefore:React.FC<P>=({d,f})=><>
  <DoorsAndPlaques/>
  <ElevatorLights f={f}/>
  <MainPanel lit12={f/30>=SHOT_REAL.press12} lit13={f/30>=SHOT_REAL.button13} ground={f/30>=SHOT_REAL.escape}/>
- <LabelScreen text="12" p={[0,2.58,-2.17]}/>
+ <LabelScreen text="12" p={[0,2.58,-2.06]}/>
 </>;
 export const SetAfter:React.FC<P>=({d,f})=>{
  const rt=f/30, lit=rt>=SHOT_REAL.button13, doubleTime=rt>=SHOT_REAL.double;
