@@ -52,7 +52,7 @@ const Model:React.FC<{d:Assets|null;n:ModelName;p:V3;s?:number;r?:V3}>=( {d,n,p,
  const obj=useMemo(()=>d?.models[n].clone(true)??null,[d,n]);
  return obj?<primitive object={obj} position={p} scale={s} rotation={r}/>:null;
 };
-const Plaque:React.FC<{text:string;p:V3;ry:number}>={({text,p,ry})=>{
+const Plaque = ({text,p,ry}: {text:string;p:V3;ry:number})=>{
  const map=useMemo(()=>{
   const c=document.createElement('canvas');c.width=512;c.height=220;const g=c.getContext('2d')!;
   g.fillStyle='#e7dec8';g.fillRect(0,0,512,220);g.strokeStyle='#282330';g.lineWidth=13;g.strokeRect(8,8,496,204);
@@ -65,7 +65,7 @@ const ButtonGlyph = ({p,label}: {p:V3;label:string})=>{
  const map=useMemo(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d')!;g.fillStyle='#111722';g.font='bold 84px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,64,68);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;},[label]);
  return <mesh position={p}><planeGeometry args={[0.10,0.10]}/><meshBasicMaterial map={map} transparent toneMapped={false}/></mesh>;
 };
-const Button:React.FC<{p:V3;label:string;lit?:boolean;pressed?:boolean}>={({p,label,lit=false,pressed=false})=>{
+const Button = ({p,label,lit=false,pressed=false}: {p:V3;label:string;lit?:boolean;pressed?:boolean})=>{
  const mat=useMemo(()=>new THREE.MeshToonMaterial({color:lit?'#ffbd57':'#aeb5bd',emissive:lit?'#ff9a24':'#000000',emissiveIntensity:lit?1.1:0.05}),[lit]);
  const ring=useMemo(()=>new THREE.MeshToonMaterial({color:'#6f7580'}),[]);
  return <group position={p}>
@@ -74,14 +74,14 @@ const Button:React.FC<{p:V3;label:string;lit?:boolean;pressed?:boolean}>={({p,la
   <ButtonGlyph p={[0,0.052,0.043]} label={label}/>
  </group>;
 };
-const WallDoor:React.FC<{x:number;z:number;side:1|-1;open?:boolean}>={({x,z,side,open=false})=>{
+const WallDoor = ({x,z,side,open=false}: {x:number;z:number;side:1|-1;open?:boolean})=>{
  return <group position={[x,0,z]}>
   {!open&&<mesh position={[0,1.2,0]}><boxGeometry args={[0.13,2.35,1.35]}/><meshToonMaterial color="#554b4d"/></mesh>}
   <mesh position={[side*0.09,1.2,open?0.55:0.68]}><boxGeometry args={[0.08,2.45,0.11]}/><meshToonMaterial color="#bd9466"/></mesh>
   <mesh position={[side*0.1,0.98,open?0.55:0.58]}><sphereGeometry args={[0.055,12,8]}/><meshToonMaterial color="#d7ba83" metalness={0.65}/></mesh>
  </group>;
 };
-const MainPanel:React.FC<{lit13:boolean;ground:boolean}>={({lit13,ground})=>{
+const MainPanel = ({lit13,ground}: {lit13:boolean;ground:boolean})=>{
  const numbers=Array.from({length:12},(_,i)=>i+1);
  return <group position={[1.82,1.4,-0.45]} rotation={[0,-Math.PI/2,0]}>
   <mesh><boxGeometry args={[0.9,1.8,0.12]}/><meshToonMaterial color="#343944" metalness={0.7}/></mesh>
@@ -95,7 +95,7 @@ const MainPanel:React.FC<{lit13:boolean;ground:boolean}>={({lit13,ground})=>{
   <Button p={[0.28,-0.55,0.09]} label="G" lit={ground}/>
  </group>;
 };
-const LabelScreen:React.FC<{text:string;p:V3;ry?:number}>={({text,p,ry=0})=>{
+const LabelScreen = ({text,p,ry=0}: {text:string;p:V3;ry?:number})=>{
  const map=useMemo(()=>{
   const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d')!;
   g.fillStyle='#111722';g.fillRect(0,0,512,256);g.strokeStyle='#8c9aaa';g.lineWidth=12;g.strokeRect(7,7,498,242);
@@ -104,7 +104,7 @@ const LabelScreen:React.FC<{text:string;p:V3;ry?:number}>={({text,p,ry=0})=>{
  },[text]);
  return <mesh position={p} rotation={[0,ry,0]}><planeGeometry args={[0.7,0.34]}/><meshBasicMaterial map={map} toneMapped={false}/></mesh>;
 };
-const Floor:React.FC<{d:Assets|null}>={({d})=>{
+const Floor = ({d}: {d:Assets|null})=>{
  const carpet=useMemo(()=>new THREE.MeshToonMaterial({color:'#b8ad9e',map:d?.tex.dirty_carpet??null}),[d]);
  const metal=useMemo(()=>new THREE.MeshToonMaterial({color:'#8995a6',map:d?.tex.blue_metal_plate??null}),[d]);
  const wood=useMemo(()=>new THREE.MeshToonMaterial({color:'#75665c',map:d?.tex.wood_floor??null}),[d]);
@@ -137,7 +137,7 @@ const DoorsAndPlaques:React.FC=()=>{
   <LabelScreen text="ELEVATOR" p={[-2.1,2.2,-19.25]} ry={Math.PI/2}/>
  </>;
 };
-const ElevatorLights:React.FC<{f:number}>={({f})=>{
+const ElevatorLights = ({f}: {f:number})=>{
  const rt=f/30;
  return <>
   {[-5,-9,-13,-17].map((z,i)=><group key={i}>
