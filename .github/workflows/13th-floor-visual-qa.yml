@@ -79,14 +79,17 @@ jobs:
           duration = float(lines["duration"])
           named = {name: float(shots[name]) for name in required}
           named.update({
-              "corridor-plaque": float(shots["hallway"]) + 2.0,
-              "door-creep": float(shots["open"]) + 1.5,
-              "voice-in-door": float(shots["voice"]) + 1.5,
+              "corridor-plaque": float(shots["hallway"]) + 2.8,
+              "door-creep": float(shots["open"]) + 2.8,
+              "voice-in-door": float(shots["voice"]) + 2.6,
               "phone-screen": float(shots["security"]),
-              "ground-button": float(shots["escape"]) + 2.2,
-              "behind-you-door": float(shots["turn"]) + 1.5,
-              "double-button": float(shots["double"]) + 1.8,
-              "double-reveal-wide": float(shots["double"]) + 3.1,
+              "ground-button": float(shots["escape"]) + 3.0,
+              "behind-you-door": float(shots["turn"]) + 2.6,
+              "double-button": float(shots["double"]) + 2.6,
+              "double-reveal-wide": float(shots["double"]) + 3.3,
+              "entry-elevator": float(shots["entry"]) + 3.6,
+              "security-reaction": float(shots["security"]) + 2.1,
+              "loop-repeated-hall": float(shots["loop"]) + 2.9,
               "ending": duration - 0.25,
           })
           pairs = sorted((max(0, min(math.ceil(duration * 30) - 1, round(t * 30))), name)
