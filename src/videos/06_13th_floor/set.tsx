@@ -187,9 +187,9 @@ const ElevatorLights = ({f}: {f:number})=>{
  return <>
   {[-5,-9,-13,-17].map((z,i)=><group key={i}>
    <mesh position={[0,3.0,z]}><boxGeometry args={[0.68,0.08,0.38]}/><meshToonMaterial color="#ffe4bb" emissive="#ffca83" emissiveIntensity={rt<3?0.3:0.65}/></mesh>
-   <pointLight position={[0,2.82,z]} intensity={rt<3?1.3:2.0} distance={5} color="#efbe8b"/>
+   <pointLight position={[0,2.82,z]} intensity={rt<3?2.2:3.0} distance={6} color="#ffd3a0"/>
   </group>)}
-  <pointLight position={[0,2.6,0.1]} intensity={0.8} distance={5} color="#a1a6a0"/>
+  <pointLight position={[0,2.6,0.1]} intensity={1.35} distance={6} color="#f0d8b7"/>
  </>;
 };
 export const SetBefore:React.FC<P>=({d,f})=><>
