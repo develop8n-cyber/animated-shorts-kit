@@ -1,4 +1,4 @@
-name: 13th Floor — voice A/B and Poly Haven size preflight
+name: 13th Floor — voice A/B preflight
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  preflight:
+  voice-audition:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -28,10 +28,35 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Kokoro and audio dependencies
+      - name: Install the Kokoro release that supports the kit's binary voice model
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "kokoro-onnx" "onnxruntime" "numpy<2" "scipy"
+          python -m pip install "kokoro-onnx==0.7.0" "scipy>=1.13"
+          python -m pip check
+          python -c "import importlib.metadata; print('kokoro-onnx', importlib.metadata.version('kokoro-onnx'))"
+
+      - name: Download the kit's model files
+        env:
+          FACELESS_HOME: ${{ runner.temp }}/faceless-shorts
+        run: python tools/voice.py --download
+
+      - name: Smoke-test the binary voice model and create call
+        env:
+          FACELESS_HOME: ${{ runner.temp }}/faceless-shorts
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import numpy as np
+          from kokoro_onnx import Kokoro
+          home = Path(os.environ["FACELESS_HOME"]) / "kokoro"
+          tts = Kokoro(str(home / "kokoro-v1.0.onnx"), str(home / "voices-v1.0.bin"))
+          style = tts.get_voice_style("am_fenrir")
+          assert isinstance(style, np.ndarray) and style.size > 0
+          audio, sr = tts.create("The thirteenth floor.", voice=style.astype(np.float32), speed=1.0, lang="en-us", clause_pause=0.1)
+          assert sr == 24000 and len(audio) > 2400
+          print(f"Kokoro smoke test passed: sr={sr}, samples={len(audio)}")
+          PY
 
       - name: Generate flat baseline voice
         env:
@@ -62,15 +87,12 @@ jobs:
             -ar 48000 -c:a libmp3lame -b:a 192k 13th-floor-voice-ab.mp3
           ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels \
             -of json 13th-floor-voice-ab.mp3 > 13th-floor-audio-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels \
+            -of json out-flat.wav > 13th-floor-flat-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels \
+            -of json out-performed.wav > 13th-floor-performed-probe.json
 
-      - name: Check Poly Haven 1K asset sizes only (no downloads)
-        continue-on-error: true
-        run: |
-          python -I tools/polyhaven.py tex beige_wall_001 concrete_wall_008 wood_floor dirty_carpet blue_metal_plate \
-            model security_camera_02 fire_alarm ornate_mirror_01 potted_plant_04 modern_ceiling_lamp_01 \
-            hanging_industrial_lamp korean_fire_extinguisher_01 painted_wooden_nightstand
-
-      - name: Upload voice audition and timing files
+      - name: Upload A/B audition and line timings
         uses: actions/upload-artifact@v4
         with:
           name: 13th-floor-voice-audition-v1
@@ -79,6 +101,8 @@ jobs:
             13th-floor-performed.mp3
             13th-floor-voice-ab.mp3
             13th-floor-audio-probe.json
+            13th-floor-flat-probe.json
+            13th-floor-performed-probe.json
             out-flat-lines.json
             out-performed-lines.json
           retention-days: 7
