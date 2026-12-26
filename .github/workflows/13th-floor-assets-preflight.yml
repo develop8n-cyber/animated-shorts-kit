@@ -1,0 +1,35 @@
+name: 13th Floor — Poly Haven CC0 size preflight
+
+on:
+  push:
+    branches:
+      - 13th-floor-v1
+    paths:
+      - 'src/videos/06_13th_floor/PREFLIGHT_TRIGGER.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  asset-sizes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Query exact Poly Haven 1K download sizes (no downloads)
+        run: |
+          set -o pipefail
+          python -I tools/polyhaven.py \
+            tex beige_wall_001 concrete_wall_008 wood_floor dirty_carpet blue_metal_plate \
+            model security_camera_02 fire_alarm ornate_mirror_01 potted_plant_04 modern_ceiling_lamp_01 \
+            hanging_industrial_lamp korean_fire_extinguisher_01 painted_wooden_nightstand \
+            | tee 13th-floor-polyhaven-size-report.txt
+
+      - name: Upload size report
+        uses: actions/upload-artifact@v4
+        with:
+          name: 13th-floor-polyhaven-size-report-v1
+          path: 13th-floor-polyhaven-size-report.txt
+          retention-days: 7
