@@ -18,6 +18,9 @@ export const COLOUR={
     hue2:[0.1,0.88]
   }
 }; // restore warm, red and green set colours; keep only a subtle cool accent
+export const BACKGROUND='#27231f';
+export const FOG_COLOR='#6a6055';
+export const BG_BLUE=0; // this interior uses warm-neutral haze, not the kit's generic blue night background
 export const LAMP='#f2bd78';
 export const BLACK=[0,0,0.004] as [number,number,number];
 export const VIG=1.1;

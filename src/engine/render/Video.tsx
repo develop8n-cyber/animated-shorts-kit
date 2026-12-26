@@ -189,7 +189,8 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
   const charMood = (STORY_LOOK as any).CHAR_MOOD ?? k;
   setCharTint(new THREE.Color(LOOK_CHAR_TINT[tod]).lerp(new THREE.Color('#a3aedb'), charMood));
   { const sh = shotAt(f), sw = st.extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0; setFaceLight(tod, k, sunOffset(LOOK_LIGHT[tod].sunOff, sw)); }   // engine v2
-  const bg = new THREE.Color(LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k), fogC = new THREE.Color(FG.color).lerp(new THREE.Color('#1a2350'), k);
+  const bg = new THREE.Color((STORY_LOOK as any).BACKGROUND ?? LOOK_BG[tod]).lerp(new THREE.Color('#1a2350'), k * ((STORY_LOOK as any).BG_BLUE ?? 1));
+  const fogC = new THREE.Color((STORY_LOOK as any).FOG_COLOR ?? FG.color).lerp(new THREE.Color('#1a2350'), k * ((STORY_LOOK as any).BG_BLUE ?? 1));
   const voice = (getInputProps() as any).voice !== false;
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
