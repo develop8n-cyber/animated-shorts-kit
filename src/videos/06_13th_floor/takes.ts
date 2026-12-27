@@ -62,3 +62,5 @@ export const TAKES:Take[]=[
   K(R.double+3.1,'prop:doubleReveal','WS',0,8,44,{move:'pullpush',lead:0.3,dur:1.2,track:6})]},
 ];
 export const KICKS:Kick[]=[]; export const WHIPS:Whip[]=[]; export const FLASHES:Flash[]=[];
+
+// Re-run the representative-frame QA against the corrected elevator and corridor compositions.
