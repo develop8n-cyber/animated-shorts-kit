@@ -22,7 +22,7 @@ jobs:
   render-native-final:
     name: Build and render complete 13th Floor story
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 360
     steps:
       - name: Check out story branch
         uses: actions/checkout@v4
