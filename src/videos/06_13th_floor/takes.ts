@@ -32,10 +32,10 @@ export const TAKES:Take[]=[
   K(R.button13,'prop:button13','ECU',-90,2,34,{push:1.05}),
   K(R.button13+1.2,['teen','prop:buttonPanel'],'MS',-24,5,40,{move:'pullpush',lead:0.3,dur:1.0,track:6})]},
  {name:'doors1',why:'pull through the open doors and discover the identical corridor',keys:[
-  K(R.doors1,'teen','MS',180,7,42,{push:1.04}),
-  K(R.doors1+1.8,'prop:hallway','WS',180,10,44,{move:'dolly',lead:0.3,dur:1.4,track:8})]},
+  K(R.doors1,'prop:floorIndicator','CU',0,4,38,{push:1.04}),
+  K(R.doors1+1.8,'prop:hallway','WS',0,4,44,{move:'dolly',lead:0.3,dur:1.4,track:8})]},
  {name:'hallway',why:'lateral corridor travel reveals repeated 1204 plaques and doors',keys:[
-  K(R.hallway,'prop:hallwayDoors','WS',180,0,44,{push:1.02}),
+  K(R.hallway,'prop:hallwayDoors','WS',0,0,44,{push:1.02}),
   K(R.hallway+2.0,'prop:apartmentNumber','MCU',90,4,38,{move:'arc',lead:0.35,dur:0.9,track:4}),
   K(R.hallway+3.5,'teen','MS',18,5,40,{move:'pullpush',lead:0.3,dur:0.9,track:6})]},
  {name:'open',why:'long high-angle creep toward the ajar apartment',keys:[
@@ -51,8 +51,8 @@ export const TAKES:Take[]=[
   K(R.escape,'teen','FS',22,7,44,{push:1.04}),
   K(R.escape+2.2,'prop:groundButton','MCU',-90,4,36,{move:'dolly',lead:0.3,dur:0.9,track:4})]},
  {name:'loop',why:'match the first corridor composition to make the return unmistakable',keys:[
-  K(R.loop,'prop:hallway','WS',180,8,44,{push:1.02}),
-  K(R.loop+1.8,'prop:hallwayDoors','WS',180,8,44,{move:'dolly',lead:0.3,dur:1.2,track:6})]},
+  K(R.loop,'prop:hallway','WS',0,3,44,{push:1.02}),
+  K(R.loop+1.8,'prop:hallwayDoors','WS',0,3,44,{move:'dolly',lead:0.3,dur:1.2,track:6})]},
  {name:'turn',why:'a continuous shoulder arc reveals the open apartment behind the resident',keys:[
   K(R.turn,'teen','MS',18,6,40,{push:1.05}),
   K(R.turn+1.5,['teen','prop:behindDoor'],'MS',-35,5,40,{move:'arc',lead:0.3,dur:1.1,track:5})]},
